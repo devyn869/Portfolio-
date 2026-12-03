@@ -109,77 +109,6 @@ function initContactFormValidation() {
   });
 }
 
-  form.reset();
-});
-    }
-  }
-
-  function clearError(field) {
-    const errorEl =
-      field.parentElement?.querySelector(".error-message") ||
-      document.querySelector(`#${field.id}-error`);
-    field.removeAttribute("aria-invalid");
-    if (errorEl) {
-      errorEl.textContent = "";
-    }
-  }
-
-  function validateField(field) {
-    const value = field.value.trim();
-
-    if (field.hasAttribute("required") && !value) {
-      showError(field, "This field is required.");
-      return false;
-    }
-
-    if (field.type === "email" && value) {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value)) {
-        showError(field, "Please enter a valid email address.");
-        return false;
-      }
-    }
-
-    if (field.minLength > 0 && value && value.length < field.minLength) {
-      showError(field, `Please enter at least ${field.minLength} characters.`);
-      return false;
-    }
-
-    clearError(field);
-    return true;
-  }
-
-  fields.forEach((field) => {
-    ["input", "blur"].forEach((eventName) => {
-      field.addEventListener(eventName, () => {
-        validateField(field);
-      });
-    });
-  });
-
-  form.addEventListener("submit", (event) => {
-    let firstInvalidField = null;
-    let isFormValid = true;
-
-    fields.forEach((field) => {
-      const valid = validateField(field);
-      if (!valid) {
-        isFormValid = false;
-        if (!firstInvalidField) {
-          firstInvalidField = field;
-        }
-      }
-    });
-
-    if (!isFormValid) {
-      event.preventDefault();
-      if (firstInvalidField) {
-        firstInvalidField.focus();
-      }
-    }
-  });
-}
-
 async function initGitHubProfileCard() {
   const container = document.querySelector("#github-profile-card");
   if (!container) return;
@@ -203,7 +132,13 @@ async function initGitHubProfileCard() {
 
     container.innerHTML = `
       <article class="github-card">
-        <img src="${escapeHTML(data.avatar_url)}" alt="Avatar for ${safeName}" class="github-avatar" width="72" height="72" />
+        <img
+          src="${escapeHTML(data.avatar_url)}"
+          alt="Avatar for ${safeName}"
+          class="github-avatar"
+          width="72"
+          height="72"
+        />
         <div class="github-details">
           <h3><a href="${escapeHTML(data.html_url)}" target="_blank" rel="noopener noreferrer">${safeName}</a></h3>
           <p class="github-handle">@${escapeHTML(data.login)}</p>
@@ -233,7 +168,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const highlightButton = document.querySelector("#highlight-btn");
   const highlightOutput = document.querySelector("#highlight-output");
-
   if (highlightButton && highlightOutput) {
     highlightButton.addEventListener("click", () => {
       const isExpanded = highlightButton.getAttribute("aria-expanded") === "true";
@@ -246,7 +180,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggleDetailsBtn = document.querySelector("#toggle-details-btn");
   const extraContactInfo = document.querySelector("#extra-contact-info");
-
   if (toggleDetailsBtn && extraContactInfo) {
     toggleDetailsBtn.addEventListener("click", () => {
       const isHidden = extraContactInfo.hidden;
@@ -260,7 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const styleInput = document.querySelector("#style-input");
   const styleTarget = document.querySelector("#style-target");
-
   if (styleInput && styleTarget) {
     styleInput.addEventListener("input", () => {
       const typedLength = styleInput.value.trim().length;
@@ -272,7 +204,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const listForm = document.querySelector("#dynamic-list-form");
   const listInput = document.querySelector("#dynamic-list-input");
   const itemList = document.querySelector("#dynamic-item-list");
-
   if (listForm && listInput && itemList) {
     listForm.addEventListener("submit", (event) => {
       event.preventDefault();
