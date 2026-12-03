@@ -33,6 +33,35 @@ function initContactFormValidation() {
     field.setAttribute("aria-invalid", "true");
     if (errorEl) {
       errorEl.textContent = message;
+      form.addEventListener("submit", (event) => {
+  event.preventDefault(); // Prevents page reload on action="#"
+
+  const statusEl = document.getElementById("form-status");
+  if (statusEl) statusEl.textContent = ""; // Clear any previous message
+
+  let isFormValid = true;
+  let firstInvalidField = null;
+
+  fields.forEach((field) => {
+    const valid = validateField(field);
+    if (!valid) {
+      isFormValid = false;
+      if (!firstInvalidField) firstInvalidField = field;
+    }
+  });
+
+  if (!isFormValid) {
+    firstInvalidField.focus();
+    return;
+  }
+
+  // All fields are valid — show confirmation in the DOM
+  if (statusEl) {
+    statusEl.textContent = "Thank you! Your message has been submitted.";
+  }
+
+  form.reset();
+});
     }
   }
 
