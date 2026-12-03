@@ -33,32 +33,81 @@ function initContactFormValidation() {
     field.setAttribute("aria-invalid", "true");
     if (errorEl) {
       errorEl.textContent = message;
-      form.addEventListener("submit", (event) => {
-  event.preventDefault(); // Prevents page reload on action="#"
+    }
+  }
 
-  const statusEl = document.getElementById("form-status");
-  if (statusEl) statusEl.textContent = ""; // Clear any previous message
+  function clearError(field) {
+    const errorEl =
+      field.parentElement?.querySelector(".error-message") ||
+      document.querySelector(`#${field.id}-error`);
+    field.removeAttribute("aria-invalid");
+    if (errorEl) {
+      errorEl.textContent = "";
+    }
+  }
 
-  let isFormValid = true;
-  let firstInvalidField = null;
+  function validateField(field) {
+    const value = field.value.trim();
+
+    if (field.hasAttribute("required") && !value) {
+      showError(field, "This field is required.");
+      return false;
+    }
+
+    if (field.type === "email" && value) {
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(value)) {
+        showError(field, "Please enter a valid email address.");
+        return false;
+      }
+    }
+
+    if (field.minLength > 0 && value && value.length < field.minLength) {
+      showError(field, `Please enter at least ${field.minLength} characters.`);
+      return false;
+    }
+
+    clearError(field);
+    return true;
+  }
 
   fields.forEach((field) => {
-    const valid = validateField(field);
-    if (!valid) {
-      isFormValid = false;
-      if (!firstInvalidField) firstInvalidField = field;
-    }
+    ["input", "blur"].forEach((eventName) => {
+      field.addEventListener(eventName, () => {
+        validateField(field);
+      });
+    });
   });
 
-  if (!isFormValid) {
-    firstInvalidField.focus();
-    return;
-  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-  // All fields are valid — show confirmation in the DOM
-  if (statusEl) {
-    statusEl.textContent = "Thank you! Your message has been submitted.";
-  }
+    const statusEl = document.getElementById("form-status");
+    if (statusEl) statusEl.textContent = "";
+
+    let isFormValid = true;
+    let firstInvalidField = null;
+
+    fields.forEach((field) => {
+      const valid = validateField(field);
+      if (!valid) {
+        isFormValid = false;
+        if (!firstInvalidField) firstInvalidField = field;
+      }
+    });
+
+    if (!isFormValid) {
+      firstInvalidField.focus();
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = "Thank you! Your message has been submitted.";
+    }
+
+    form.reset();
+  });
+}
 
   form.reset();
 });
