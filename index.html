@@ -36,6 +36,24 @@
       <h2>Welcome</h2>
       <p>This is my styled portfolio page for Homework 2.</p>
     </section>
+    <section id="list-builder" aria-labelledby="list-builder-heading">
+  <h3 id="list-builder-heading">Build a list</h3>
+  <p>Add an item, then remove it using its Remove button.</p>
+
+  <form id="list-form">
+    <label for="list-input">New list item</label>
+    <input
+      id="list-input"
+      type="text"
+      placeholder="Enter a list item"
+      autocomplete="off"
+    />
+    <button type="submit">Add Item</button>
+  </form>
+
+  <p id="empty-message">Your list is empty. Add your first item!</p>
+  <ul id="dynamic-list" aria-live="polite"></ul>
+</section>
       </ul>
     </section>
   </main>
