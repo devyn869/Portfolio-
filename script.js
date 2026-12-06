@@ -249,3 +249,9 @@ async function initWeatherWidget() {
     `;
   }
 }
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof initMobileNav === "function") initMobileNav();
+  if (typeof initContactFormValidation === "function") initContactFormValidation();
+  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
+  if (typeof initWeatherWidget === "function") initWeatherWidget();
+});
