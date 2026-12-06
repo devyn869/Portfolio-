@@ -339,18 +339,3 @@ footer {
     flex: 0 1 480px; /* Caps the box width alongside the avatar */
     max-width: 480px;
   }
-}
-
-
-/* Tablet & Desktop: place avatar and text box side by side */
-@media (min-width: 768px) {
-  .about-layout {
-    flex-direction: row;
-    align-items: flex-start; /* Aligns top of photo with top of text box */
-  }
-
-  .about-text-box {
-    width: auto;
-    flex: 1 1 auto;
-  }
-}
