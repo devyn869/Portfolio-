@@ -298,3 +298,9 @@ footer {
     gap: 24px;
   }
 }
+.about-text-box {
+  background-color: #ffffff;
+  border: 1px solid #007bff;
+  border-radius: 8px;
+  padding: 20px 24px;
+}
