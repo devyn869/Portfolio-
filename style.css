@@ -319,9 +319,9 @@ footer {
   margin-top: 0;
   line-height: 1.6;
 }
-
 .about-text-box {
   width: 100%;
+  max-width: 480px; /* Keeps the box compact instead of stretching wide */
   min-width: 0;
   background-color: #ffffff;
   border: 1px solid #007bff;
@@ -329,9 +329,18 @@ footer {
   padding: 20px 24px;
 }
 
-.about-text-box p:last-child {
-  margin-bottom: 0;
+@media (min-width: 768px) {
+  .about-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .about-text-box {
+    flex: 0 1 480px; /* Caps the box width alongside the avatar */
+    max-width: 480px;
+  }
 }
+
 
 /* Tablet & Desktop: place avatar and text box side by side */
 @media (min-width: 768px) {
