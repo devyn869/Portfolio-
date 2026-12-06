@@ -270,18 +270,31 @@ footer {
     flex-direction: row;
     flex-wrap: wrap;
   }
-  .about-avatar {
+ .about-avatar {
   display: block;
-  max-width: 220px; /* Try 140px–220px to find the size you like */
+  max-width: 220px;
   width: 100%;
   height: auto;
   border-radius: 12px;
-  margin: 0.75rem 0 1rem;
+  margin: 0;
   object-fit: cover;
+  flex-shrink: 0; /* Keeps the photo from squishing next to text */
 }
 
-  .card-container .card {
-    flex: 1 1 calc(50% - 24px);
-    margin: 0;
+.about-text {
+  flex: 1 1 0;
+  min-width: 0; /* Prevents flex overflow on narrow viewports */
+}
+
+.about-text p {
+  margin-top: 0;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .about-layout {
+    display: flex;
+    align-items: flex-start; /* Aligns top of photo with top of text */
+    gap: 24px;
   }
 }
