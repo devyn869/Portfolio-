@@ -384,3 +384,10 @@ footer {
 #weather-widget .weather-error {
   color: #b00020;
 }
+.card img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
