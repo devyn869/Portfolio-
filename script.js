@@ -115,58 +115,74 @@ async function initGitHubProfileCard() {
     container.innerHTML = `
       <div class="github-error" role="alert">
         <p>Unable to load GitHub profile right now.</p>
+        <p class="github-bio">${safeBio}</p>
+        ${safeLocation}
+      </div>
+    `;
+  } catch (error) {
+    container.innerHTML = `
+      <div class="github-error" role="alert">
+        <p>Unable to load GitHub profile right now.</p>
         <p class="error-detail">${escapeHTML(error.message)}</p>
       </div>
     `;
   }
-const listForm = document.getElementById("list-form");
-const listInput = document.getElementById("list-input");
-const dynamicList = document.getElementById("dynamic-list");
-const emptyMessage = document.getElementById("empty-message");
-
-function updateEmptyState() {
-  const hasItems = dynamicList.children.length > 0;
-  emptyMessage.classList.toggle("hidden", hasItems);
 }
 
-listForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function initDynamicList() {
+  const listForm = document.getElementById("list-form");
+  const listInput = document.getElementById("list-input");
+  const dynamicList = document.getElementById("dynamic-list");
+  const emptyMessage = document.getElementById("empty-message");
 
-  const itemText = listInput.value.trim();
-  if (!itemText) {
+  if (!listForm || !listInput || !dynamicList || !emptyMessage) return;
+
+  function updateEmptyState() {
+    const hasItems = dynamicList.children.length > 0;
+    emptyMessage.classList.toggle("hidden", hasItems);
+  }
+
+  listForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const itemText = listInput.value.trim();
+    if (!itemText) {
+      listInput.focus();
+      return;
+    }
+
+    const listItem = document.createElement("li");
+    listItem.className = "list-item";
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = itemText;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-btn";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", `Remove ${itemText}`);
+
+    listItem.append(labelSpan, removeButton);
+    dynamicList.appendChild(listItem);
+
+    listInput.value = "";
     listInput.focus();
-    return;
-  }
-
-  const listItem = document.createElement("li");
-  listItem.className = "list-item";
-
-  const labelSpan = document.createElement("span");
-  labelSpan.textContent = itemText;
-
-  const removeButton = document.createElement("button");
-  removeButton.type = "button";
-  removeButton.className = "remove-btn";
-  removeButton.textContent = "Remove";
-  removeButton.setAttribute("aria-label", `Remove ${itemText}`);
-
-  listItem.append(labelSpan, removeButton);
-  dynamicList.appendChild(listItem);
-
-  listInput.value = "";
-  listInput.focus();
-  updateEmptyState();
-});
-
-dynamicList.addEventListener("click", (event) => {
-  const removeButton = event.target.closest(".remove-btn");
-  if (!removeButton) return;
-
-  const listItem = removeButton.closest(".list-item");
-  if (listItem) {
-    listItem.remove();
     updateEmptyState();
-  }
-});
+  });
 
-updateEmptyState();
+  dynamicList.addEventListener("click", (event) => {
+    const removeButton = event.target.closest(".remove-btn");
+    if (!removeButton) return;
+
+    const listItem = removeButton.closest(".list-item");
+    if (listItem) {
+      listItem.remove();
+      updateEmptyState();
+    }
+  });
+
+  updateEmptyState();
+}
+
+initDynamicList();
