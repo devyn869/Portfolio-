@@ -272,7 +272,7 @@ footer {
   }
   .about-avatar {
   display: block;
-  max-width: 180px; /* Try 140px–220px to find the size you like */
+  max-width: 220px; /* Try 140px–220px to find the size you like */
   width: 100%;
   height: auto;
   border-radius: 12px;
