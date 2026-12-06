@@ -82,7 +82,6 @@ function initContactFormValidation() {
     }
   });
 }
-
 async function initGitHubProfileCard() {
   const container = document.querySelector("#github-profile-card");
   if (!container) return;
@@ -99,7 +98,9 @@ async function initGitHubProfileCard() {
 
     const data = await response.json();
     const safeName = escapeHTML(data.name || data.login);
-    const safeBio = escapeHTML(data.bio || "Front-end developer building accessible web experiences.");
+    const safeBio = escapeHTML(
+      data.bio || "Front-end developer building accessible web experiences."
+    );
     const safeLocation = data.location
       ? `<p class="github-location">${escapeHTML(data.location)}</p>`
       : "";
@@ -107,14 +108,6 @@ async function initGitHubProfileCard() {
     container.innerHTML = `
       <div class="github-card">
         <h3>${safeName}</h3>
-        <p class="github-bio">${safeBio}</p>
-        ${safeLocation}
-      </div>
-    `;
-  } catch (error) {
-    container.innerHTML = `
-      <div class="github-error" role="alert">
-        <p>Unable to load GitHub profile right now.</p>
         <p class="github-bio">${safeBio}</p>
         ${safeLocation}
       </div>
