@@ -404,3 +404,31 @@ footer {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+const form = document.getElementById("add-highlight-form");
+const input = document.getElementById("highlight-input");
+const list = document.getElementById("interactive-list");
+
+if (form && input && list) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+
+    const li = document.createElement("li");
+    li.className = "list-row";
+
+    const span = document.createElement("span");
+    span.textContent = text;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.setAttribute("aria-label", "Delete item");
+    deleteBtn.textContent = "Delete";
+
+    li.append(span, deleteBtn);
+    list.appendChild(li);
+
+    input.value = "";
+    input.focus();
+  });
