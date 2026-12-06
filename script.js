@@ -255,3 +255,26 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
   if (typeof initWeatherWidget === "function") initWeatherWidget();
 });
+function initContactDetailsToggle() {
+  const toggleBtn = document.querySelector("#toggle-details-btn");
+  const extraInfo = document.querySelector("#extra-contact-info");
+  if (!toggleBtn || !extraInfo) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isHidden = extraInfo.hasAttribute("hidden");
+    if (isHidden) {
+      extraInfo.removeAttribute("hidden");
+      toggleBtn.setAttribute("aria-expanded", "true");
+    } else {
+      extraInfo.setAttribute("hidden", "");
+      toggleBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof initMobileNav === "function") initMobileNav();
+  if (typeof initContactFormValidation === "function") initContactFormValidation();
+  if (typeof initContactDetailsToggle === "function") initContactDetailsToggle();
+  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
+  if (typeof initWeatherWidget === "function") initWeatherWidget();
+});
