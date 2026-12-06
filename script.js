@@ -242,3 +242,37 @@ if (interactiveList) {
     });
   }
 });
+const form = document.querySelector("form");
+const input = document.querySelector('input[name="highlight"]');
+const list = document.querySelector("ul");
+
+form?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!input || !list) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  const item = document.createElement("li");
+  item.className = "list-row";
+
+  const label = document.createElement("span");
+  label.textContent = text;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "delete-btn";
+  deleteBtn.textContent = "Delete";
+
+  item.append(label, deleteBtn);
+  list.appendChild(item);
+
+  input.value = "";
+  input.focus();
+});
+
+list?.addEventListener("click", (event) => {
+  const btn = event.target.closest(".delete-btn");
+  if (!btn) return;
+  btn.closest("li")?.remove();
+});
