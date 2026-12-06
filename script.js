@@ -179,3 +179,73 @@ function initDynamicList() {
 }
 
 initDynamicList();
+const WEATHER_LABELS = {
+  0: "Clear sky",
+  1: "Mainly clear",
+  2: "Partly cloudy",
+  3: "Overcast",
+  45: "Fog",
+  48: "Rime fog",
+  51: "Light drizzle",
+  53: "Moderate drizzle",
+  55: "Dense drizzle",
+  61: "Slight rain",
+  63: "Moderate rain",
+  65: "Heavy rain",
+  71: "Slight snow",
+  73: "Moderate snow",
+  75: "Heavy snow",
+  80: "Rain showers",
+  85: "Snow showers",
+  95: "Thunderstorm"
+};
+
+async function initWeatherWidget() {
+  const container = document.querySelector("#weather-widget");
+  if (!container) return;
+
+  const lat = container.dataset.lat || "39.0911";
+  const lon = container.dataset.lon || "-94.4155";
+  const label = container.dataset.location || "Local Weather";
+
+  container.setAttribute("aria-live", "polite");
+  container.innerHTML = `
+    <h2>Current Weather</h2>
+    <p class="status-message">Loading weather for ${escapeHTML(label)}...</p>
+  `;
+
+  try {
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
+      `&longitude=${encodeURIComponent(lon)}` +
+      `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
+      `&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Weather API responded with status ${response.status}`);
+    }
+
+    const data = await response.json();
+    const current = data.current || {};
+    const condition = WEATHER_LABELS[current.weather_code] || `Code ${current.weather_code ?? "N/A"}`;
+
+    container.innerHTML = `
+      <h2>Current Weather</h2>
+      <div class="weather-card">
+        <p class="weather-location"><strong>${escapeHTML(label)}</strong></p>
+        <p class="weather-temp">${escapeHTML(Math.round(current.temperature_2m))}°F (feels like ${escapeHTML(Math.round(current.apparent_temperature))}°F)</p>
+        <p class="weather-condition">${escapeHTML(condition)}</p>
+        <p class="weather-wind">Wind: ${escapeHTML(Math.round(current.wind_speed_10m))} mph</p>
+      </div>
+    `;
+  } catch (error) {
+    container.innerHTML = `
+      <h2>Current Weather</h2>
+      <div class="weather-error" role="alert">
+        <p>Unable to load weather right now.</p>
+        <p class="error-detail">${escapeHTML(error.message)}</p>
+      </div>
+    `;
+  }
+}
