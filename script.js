@@ -224,7 +224,19 @@ document.addEventListener("DOMContentLoaded", () => {
       li.appendChild(labelSpan);
       li.appendChild(removeBtn);
       itemList.appendChild(li);
+const interactiveList = document.getElementById("interactive-list");
 
+if (interactiveList) {
+  interactiveList.addEventListener("click", (event) => {
+    const deleteButton = event.target.closest(".delete-btn");
+    if (!deleteButton) return;
+
+    const listItem = deleteButton.closest("li");
+    if (listItem) {
+      listItem.remove();
+    }
+  });
+}
       listInput.value = "";
       listInput.focus();
     });
