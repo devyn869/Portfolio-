@@ -119,3 +119,54 @@ async function initGitHubProfileCard() {
       </div>
     `;
   }
+const listForm = document.getElementById("list-form");
+const listInput = document.getElementById("list-input");
+const dynamicList = document.getElementById("dynamic-list");
+const emptyMessage = document.getElementById("empty-message");
+
+function updateEmptyState() {
+  const hasItems = dynamicList.children.length > 0;
+  emptyMessage.classList.toggle("hidden", hasItems);
+}
+
+listForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const itemText = listInput.value.trim();
+  if (!itemText) {
+    listInput.focus();
+    return;
+  }
+
+  const listItem = document.createElement("li");
+  listItem.className = "list-item";
+
+  const labelSpan = document.createElement("span");
+  labelSpan.textContent = itemText;
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "remove-btn";
+  removeButton.textContent = "Remove";
+  removeButton.setAttribute("aria-label", `Remove ${itemText}`);
+
+  listItem.append(labelSpan, removeButton);
+  dynamicList.appendChild(listItem);
+
+  listInput.value = "";
+  listInput.focus();
+  updateEmptyState();
+});
+
+dynamicList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest(".remove-btn");
+  if (!removeButton) return;
+
+  const listItem = removeButton.closest(".list-item");
+  if (listItem) {
+    listItem.remove();
+    updateEmptyState();
+  }
+});
+
+updateEmptyState();
