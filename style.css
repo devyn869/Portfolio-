@@ -334,5 +334,44 @@ footer {
     flex-direction: row;
     align-items: flex-start;
   }
+#list-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
 
+#list-input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+}
+
+#dynamic-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.remove-btn {
+  cursor: pointer;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+}
+
+.hidden {
+  display: none;
+}
  
