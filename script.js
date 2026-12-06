@@ -159,120 +159,42 @@ async function initGitHubProfileCard() {
       </div>
     `;
   }
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  initMobileNav();
-  initContactFormValidation();
-  initGitHubProfileCard();
+  const highlightForm = document.querySelector("#add-highlight-form");
+  const highlightInput = document.querySelector("#highlight-input");
+  const highlightList = document.querySelector("#interactive-list");
 
-  const highlightButton = document.querySelector("#highlight-btn");
-  const highlightOutput = document.querySelector("#highlight-output");
-  if (highlightButton && highlightOutput) {
-    highlightButton.addEventListener("click", () => {
-      const isExpanded = highlightButton.getAttribute("aria-expanded") === "true";
-      highlightButton.setAttribute("aria-expanded", String(!isExpanded));
-      highlightOutput.textContent = isExpanded
-        ? "Click the button to highlight featured work."
-        : "Featured: Accessible design, responsive layouts, and interactive JS.";
-    });
-  }
+  if (!highlightForm || !highlightInput || !highlightList) return;
 
-  const toggleDetailsBtn = document.querySelector("#toggle-details-btn");
-  const extraContactInfo = document.querySelector("#extra-contact-info");
-  if (toggleDetailsBtn && extraContactInfo) {
-    toggleDetailsBtn.addEventListener("click", () => {
-      const isHidden = extraContactInfo.hidden;
-      extraContactInfo.hidden = !isHidden;
-      toggleDetailsBtn.setAttribute("aria-expanded", String(isHidden));
-      toggleDetailsBtn.textContent = isHidden
-        ? "Hide Response Time & Direct Info"
-        : "Show Response Time & Direct Info";
-    });
-  }
+  highlightForm.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-  const styleInput = document.querySelector("#style-input");
-  const styleTarget = document.querySelector("#style-target");
-  if (styleInput && styleTarget) {
-    styleInput.addEventListener("input", () => {
-      const typedLength = styleInput.value.trim().length;
-      styleTarget.classList.toggle("is-typing", typedLength > 0);
-      styleTarget.classList.toggle("is-complete", typedLength >= 8);
-    });
-  }
+    const text = highlightInput.value.trim();
+    if (!text) return;
 
-  const listForm = document.querySelector("#dynamic-list-form");
-  const listInput = document.querySelector("#dynamic-list-input");
-  const itemList = document.querySelector("#dynamic-item-list");
-  if (listForm && listInput && itemList) {
-    listForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const value = listInput.value.trim();
-      if (!value) return;
+    const item = document.createElement("li");
+    item.className = "list-row";
 
-      const li = document.createElement("li");
-      const labelSpan = document.createElement("span");
-      labelSpan.textContent = value;
+    const label = document.createElement("span");
+    label.textContent = text;
 
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.textContent = "Remove";
-      removeBtn.addEventListener("click", () => {
-        li.remove();
-      });
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.setAttribute("aria-label", "Delete item");
+    deleteBtn.textContent = "Delete";
 
-      li.appendChild(labelSpan);
-      li.appendChild(removeBtn);
-      itemList.appendChild(li);
-const interactiveList = document.getElementById("interactive-list");
+    item.append(label, deleteBtn);
+    highlightList.appendChild(item);
 
-if (interactiveList) {
-  interactiveList.addEventListener("click", (event) => {
-    const deleteButton = event.target.closest(".delete-btn");
-    if (!deleteButton) return;
-
-    const listItem = deleteButton.closest("li");
-    if (listItem) {
-      listItem.remove();
-    }
+    highlightInput.value = "";
+    highlightInput.focus();
   });
-}
-      listInput.value = "";
-      listInput.focus();
-    });
-  }
-});
-const form = document.querySelector("form");
-const input = document.querySelector('input[name="highlight"]');
-const list = document.querySelector("ul");
 
-form?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!input || !list) return;
-
-  const text = input.value.trim();
-  if (!text) return;
-
-  const item = document.createElement("li");
-  item.className = "list-row";
-
-  const label = document.createElement("span");
-  label.textContent = text;
-
-  const deleteBtn = document.createElement("button");
-  deleteBtn.type = "button";
-  deleteBtn.className = "delete-btn";
-  deleteBtn.textContent = "Delete";
-
-  item.append(label, deleteBtn);
-  list.appendChild(item);
-
-  input.value = "";
-  input.focus();
+  highlightList.addEventListener("click", (event) => {
+    const deleteBtn = event.target.closest(".delete-btn");
+    if (!deleteBtn) return;
+    deleteBtn.closest("li")?.remove();
+  });
 });
 
-list?.addEventListener("click", (event) => {
-  const btn = event.target.closest(".delete-btn");
-  if (!btn) return;
-  btn.closest("li")?.remove();
-});
