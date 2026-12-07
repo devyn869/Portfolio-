@@ -458,3 +458,11 @@ footer {
 .skill-list li:last-child {
   margin-bottom: 0;
 }
+.skill-list {
+  list-style: none;
+  padding: 1rem 1.25rem;
+  margin: 0;
+  border: 1px solid #007bff;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
