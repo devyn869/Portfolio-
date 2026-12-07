@@ -41,23 +41,18 @@
   <p class="status-message">Loading weather...</p>
 </section>
     </section>
-    <section id="list-builder" aria-labelledby="list-builder-heading">
-  <h3 id="list-builder-heading">make me a list</h3>
-  <p>Add me an item for improvement, then remove it using its Remove button if you'd like.</p>
-
-  <form id="list-form">
-    <label for="list-input">New item</label>
-    <input
-      id="list-input"
-      type="text"
-      placeholder="Enter a list item"
-      autocomplete="off"
-    />
-    <button type="submit">Add Item</button>
-  </form>
-
-  <p id="empty-message">Your list is empty. Add your first item!</p>
-  <ul id="dynamic-list" aria-live="polite">
+    <section id="list-builder" class="card" aria-labelledby="list-builder-heading">
+    <h3 id="list-builder-heading">make me a list</h3>
+    <p>Add me an item for improvement, then remove it using its Remove button if you'd like.</p>
+    <form id="list-form">
+      <label for="list-input">New item</label>
+      <input id="list-input" type="text" placeholder="Enter a list item" autocomplete="off" />
+      <button type="submit">Add Item</button>
+    </form>
+    <p id="empty-message">Your list is empty. Add your first item!</p>
+    <ul id="dynamic-list" aria-live="polite">
+    </ul>
+  </section>
   </ul>
     </section>
   </main>
