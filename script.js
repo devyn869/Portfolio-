@@ -278,3 +278,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
   if (typeof initWeatherWidget === "function") initWeatherWidget();
 });
+const profileCard = document.getElementById("github-profile-card");
+if (profileCard) {
+  const username = profileCard.dataset.username || "devyn869";
+  profileCard.classList.add("card");
+  profileCard.innerHTML = `
+    <h2>GitHub Profile</h2>
+    <p><strong>@${username}</strong></p>
+    <p><a href="https://github.com/${username}" target="_blank" rel="noopener noreferrer">Open GitHub Profile</a></p>
+  `;
+}
