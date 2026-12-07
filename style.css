@@ -20,7 +20,7 @@ h1 {
 /* Applying a shared style to group category tags or buttons together */
 .project-tag {
     background-color:lightblue; /* Matches your heading color */
-    color: #ffffff;
+    color: #0f172a;
     padding: 4px 8px;
     font-size: 0.9rem;
     border-radius: 4px;
