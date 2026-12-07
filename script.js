@@ -288,16 +288,3 @@ if (profileCard) {
     <p><a href="https://github.com/${username}" target="_blank" rel="noopener noreferrer">Open GitHub Profile</a></p>
   `;
 }
-fetch("https://api.github.com/users/devyn869")
-  .then((response) => response.json())
-  .then((data) => {
-    const card = document.querySelector(".card, #github-profile-card");
-    if (!card || !data.avatar_url) return;
-
-    const img = document.createElement("img");
-    img.src = data.avatar_url;
-    img.alt = `${data.login} GitHub profile picture`;
-    img.className = "github-avatar";
-    card.prepend(img);
-  })
-  .catch((err) => console.error("Could not load GitHub avatar:", err));
