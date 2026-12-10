@@ -450,7 +450,6 @@ footer {
   padding: 0;
   margin: 0;
 }
-
 .skill-list li {
   margin-bottom: 0.5rem;
 }
@@ -458,17 +457,18 @@ footer {
 .skill-list li:last-child {
   margin-bottom: 0;
 }
+
 .skill-list {
   list-style: none;
-  padding: 1rem 1.25rem;
+  padding: 0;
   margin: 0;
-  border: 1px solid #007bff;
-  border-radius: 8px;
-  background-color: #ffffff;
 }
+
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+.btn:focus-visible,
+.nav-links a:focus-visible {
   outline: 3px solid #111827;
   outline-offset: 2px;
 }
