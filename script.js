@@ -82,7 +82,6 @@ function initContactFormValidation() {
     }
   });
 }
-
 async function initGitHubProfileCard() {
   const container = document.querySelector("#github-profile-card");
   if (!container) return;
@@ -179,6 +178,7 @@ function initDynamicList() {
   updateEmptyState();
 }
 
+initDynamicList();
 const WEATHER_LABELS = {
   0: "Clear sky",
   1: "Mainly clear",
@@ -249,7 +249,12 @@ async function initWeatherWidget() {
     `;
   }
 }
-
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof initMobileNav === "function") initMobileNav();
+  if (typeof initContactFormValidation === "function") initContactFormValidation();
+  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
+  if (typeof initWeatherWidget === "function") initWeatherWidget();
+});
 function initContactDetailsToggle() {
   const toggleBtn = document.querySelector("#toggle-details-btn");
   const extraInfo = document.querySelector("#extra-contact-info");
@@ -266,12 +271,20 @@ function initContactDetailsToggle() {
     }
   });
 }
-
 document.addEventListener("DOMContentLoaded", () => {
-  initMobileNav();
-  initContactFormValidation();
-  initContactDetailsToggle();
-  initDynamicList();
-  initGitHubProfileCard();
-  initWeatherWidget();
+  if (typeof initMobileNav === "function") initMobileNav();
+  if (typeof initContactFormValidation === "function") initContactFormValidation();
+  if (typeof initContactDetailsToggle === "function") initContactDetailsToggle();
+  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
+  if (typeof initWeatherWidget === "function") initWeatherWidget();
 });
+const profileCard = document.getElementById("github-profile-card");
+if (profileCard) {
+  const username = profileCard.dataset.username || "devyn869";
+  profileCard.classList.add("card");
+  profileCard.innerHTML = `
+    <h2>GitHub Profile</h2>
+    <p><strong>@${username}</strong></p>
+    <p><a href="https://github.com/${username}" target="_blank" rel="noopener noreferrer">Open GitHub Profile</a></p>
+  `;
+}
