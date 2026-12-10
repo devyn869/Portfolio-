@@ -368,3 +368,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initGitHubProfileCard();
   initWeatherWidget();
 });
+const listEl = document.getElementById("dynamic-list");
+const formEl = document.getElementById("list-form");
+const inputEl = document.getElementById("list-input");
+
+if (!listEl || !formEl || !inputEl) return;
