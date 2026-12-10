@@ -7,49 +7,15 @@ function escapeHTML(str) {
     .replaceAll("'", "&#39;");
 }
 
-function formatRoundedNumber(value, suffix = "") {
-  return typeof value === "number" && Number.isFinite(value)
-    ? `${Math.round(value)}${suffix}`
-    : "N/A";
-}
-
 function initMobileNav() {
   const navToggle = document.querySelector("[data-nav-toggle]");
   const navMenu = document.querySelector("[data-nav-menu]");
   if (!navToggle || !navMenu) return;
 
-  function setExpanded(expanded) {
-    navToggle.setAttribute("aria-expanded", String(expanded));
-    navMenu.classList.toggle("is-open", expanded);
-  }
-
   navToggle.addEventListener("click", () => {
     const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
-    setExpanded(!isExpanded);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
-      setExpanded(false);
-      navToggle.focus();
-    }
-  });
-}
-
-function initContactDetailsToggle() {
-  const toggleBtn = document.querySelector("#toggle-details-btn");
-  const extraInfo = document.querySelector("#extra-contact-info");
-  if (!toggleBtn || !extraInfo) return;
-
-  toggleBtn.addEventListener("click", () => {
-    const isCurrentlyHidden = extraInfo.hasAttribute("hidden");
-    if (isCurrentlyHidden) {
-      extraInfo.removeAttribute("hidden");
-      toggleBtn.setAttribute("aria-expanded", "true");
-    } else {
-      extraInfo.setAttribute("hidden", "");
-      toggleBtn.setAttribute("aria-expanded", "false");
-    }
+    navToggle.setAttribute("aria-expanded", String(!isExpanded));
+    navMenu.classList.toggle("is-open", !isExpanded);
   });
 }
 
@@ -59,15 +25,10 @@ function initContactFormValidation() {
 
   const fields = Array.from(form.querySelectorAll("input, textarea, select"));
 
-  function getErrorElement(field) {
-    return (
-      field.parentElement?.querySelector(".error-message") ||
-      (field.id ? document.querySelector(`#${field.id}-error`) : null)
-    );
-  }
-
   function showError(field, message) {
-    const errorEl = getErrorElement(field);
+    const errorEl =
+      field.parentElement?.querySelector(".error-message") ||
+      document.querySelector(`#${field.id}-error`);
     field.setAttribute("aria-invalid", "true");
     if (errorEl) {
       errorEl.textContent = message;
@@ -75,7 +36,9 @@ function initContactFormValidation() {
   }
 
   function clearError(field) {
-    const errorEl = getErrorElement(field);
+    const errorEl =
+      field.parentElement?.querySelector(".error-message") ||
+      document.querySelector(`#${field.id}-error`);
     field.removeAttribute("aria-invalid");
     if (errorEl) {
       errorEl.textContent = "";
@@ -84,7 +47,6 @@ function initContactFormValidation() {
 
   function validateField(field) {
     const value = field.value.trim();
-
     if (field.hasAttribute("required") && !value) {
       showError(field, "This field is required.");
       return false;
@@ -125,16 +87,9 @@ async function initGitHubProfileCard() {
   const container = document.querySelector("#github-profile-card");
   if (!container) return;
 
-  const username = (container.dataset.username || "devyn869").trim() || "devyn869";
-  const safeUsername = escapeHTML(username);
-  const profileUrl = `https://github.com/${encodeURIComponent(username)}`;
-
-  container.classList.add("card");
+  const username = container.dataset.username || "devyn869";
   container.setAttribute("aria-live", "polite");
-  container.innerHTML = `
-    <h2>GitHub Profile</h2>
-    <p class="status-message">Loading GitHub profile for @${safeUsername}...</p>
-  `;
+  container.innerHTML = `<p class="status-message">Loading GitHub profile for @${escapeHTML(username)}...</p>`;
 
   try {
     const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
@@ -143,7 +98,7 @@ async function initGitHubProfileCard() {
     }
 
     const data = await response.json();
-    const safeName = escapeHTML(data.name || data.login || username);
+    const safeName = escapeHTML(data.name || data.login);
     const safeBio = escapeHTML(
       data.bio || "Front-end developer building accessible web experiences."
     );
@@ -152,30 +107,17 @@ async function initGitHubProfileCard() {
       : "";
 
     container.innerHTML = `
-      <h2>GitHub Profile</h2>
       <div class="github-card">
         <h3>${safeName}</h3>
-        <p class="github-handle">@${safeUsername}</p>
         <p class="github-bio">${safeBio}</p>
         ${safeLocation}
-        <p>
-          <a href="${escapeHTML(profileUrl)}" target="_blank" rel="noopener noreferrer">
-            Open GitHub Profile
-          </a>
-        </p>
       </div>
     `;
   } catch (error) {
     container.innerHTML = `
-      <h2>GitHub Profile</h2>
       <div class="github-error" role="alert">
         <p>Unable to load GitHub profile right now.</p>
         <p class="error-detail">${escapeHTML(error.message)}</p>
-        <p>
-          <a href="${escapeHTML(profileUrl)}" target="_blank" rel="noopener noreferrer">
-            View @${safeUsername} on GitHub
-          </a>
-        </p>
       </div>
     `;
   }
@@ -187,10 +129,9 @@ function initDynamicList() {
   const dynamicList = document.getElementById("dynamic-list");
   const emptyMessage = document.getElementById("empty-message");
 
-  if (!listForm || !listInput || !dynamicList) return;
+  if (!listForm || !listInput || !dynamicList || !emptyMessage) return;
 
   function updateEmptyState() {
-    if (!emptyMessage) return;
     const hasItems = dynamicList.children.length > 0;
     emptyMessage.classList.toggle("hidden", hasItems);
   }
@@ -229,18 +170,10 @@ function initDynamicList() {
     if (!removeButton) return;
 
     const listItem = removeButton.closest(".list-item");
-    if (!listItem) return;
-
-    const nextItem = listItem.nextElementSibling;
-    const prevItem = listItem.previousElementSibling;
-    listItem.remove();
-    updateEmptyState();
-
-    const nextFocusTarget =
-      nextItem?.querySelector(".remove-btn") ||
-      prevItem?.querySelector(".remove-btn") ||
-      listInput;
-    nextFocusTarget?.focus();
+    if (listItem) {
+      listItem.remove();
+      updateEmptyState();
+    }
   });
 
   updateEmptyState();
@@ -295,20 +228,15 @@ async function initWeatherWidget() {
 
     const data = await response.json();
     const current = data.current || {};
-    const condition =
-      WEATHER_LABELS[current.weather_code] ||
-      `Code ${escapeHTML(current.weather_code ?? "N/A")}`;
-    const tempText = formatRoundedNumber(current.temperature_2m, "°F");
-    const feelsLikeText = formatRoundedNumber(current.apparent_temperature, "°F");
-    const windText = formatRoundedNumber(current.wind_speed_10m, " mph");
+    const condition = WEATHER_LABELS[current.weather_code] || `Code ${current.weather_code ?? "N/A"}`;
 
     container.innerHTML = `
       <h2>Current Weather</h2>
       <div class="weather-card">
         <p class="weather-location"><strong>${escapeHTML(label)}</strong></p>
-        <p class="weather-temp">${escapeHTML(tempText)} (feels like ${escapeHTML(feelsLikeText)})</p>
+        <p class="weather-temp">${escapeHTML(Math.round(current.temperature_2m))}°F (feels like ${escapeHTML(Math.round(current.apparent_temperature))}°F)</p>
         <p class="weather-condition">${escapeHTML(condition)}</p>
-        <p class="weather-wind">Wind: ${escapeHTML(windText)}</p>
+        <p class="weather-wind">Wind: ${escapeHTML(Math.round(current.wind_speed_10m))} mph</p>
       </div>
     `;
   } catch (error) {
@@ -322,10 +250,27 @@ async function initWeatherWidget() {
   }
 }
 
+function initContactDetailsToggle() {
+  const toggleBtn = document.querySelector("#toggle-details-btn");
+  const extraInfo = document.querySelector("#extra-contact-info");
+  if (!toggleBtn || !extraInfo) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isHidden = extraInfo.hasAttribute("hidden");
+    if (isHidden) {
+      extraInfo.removeAttribute("hidden");
+      toggleBtn.setAttribute("aria-expanded", "true");
+    } else {
+      extraInfo.setAttribute("hidden", "");
+      toggleBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
-  initContactDetailsToggle();
   initContactFormValidation();
+  initContactDetailsToggle();
   initDynamicList();
   initGitHubProfileCard();
   initWeatherWidget();
