@@ -54,25 +54,16 @@
     </section>
 
     <section class="card" aria-labelledby="list-builder-heading">
-      <h2 id="list-builder-heading">Improvement List</h2>
-      <form id="list-form" class="list-form">
-        <label for="list-input">Add an item to improve</label>
-        <input
-          id="list-input"
-          name="item"
-          type="text"
-          placeholder="Add an item to improve..."
-          required
-        />
-        <button type="submit">Add Item</button                              
-      </form>
-      <ul id="dynamic-list" aria-live="polite"></ul>
-    </section>
-const listEl = document.getElementById("dynamic-list");
-const formEl = document.getElementById("list-form");
-const inputEl = document.getElementById("list-input");
+      <h2>Improvement List</h2>
 
-if (!listEl || !formEl || !inputEl) return;
+  <form id="list-form">
+    <label for="list-input">Add an item to improve</label>
+    <input id="list-input" type="text" placeholder="Add an item to improve..." />
+    <button type="submit">Add Item</button>
+  </form>
+
+  <ul id="dynamic-list"></ul>
+</section>
     <section class="card" id="github-profile-card" aria-labelledby="github-heading">
       <h2 id="github-heading">GitHub Profile</h2>
       <p>
