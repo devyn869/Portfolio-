@@ -1,76 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="UTF-8">
-  <title>Home - My Portfolio</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Devyn</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap"
+    rel="stylesheet"
+  />
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <header id="main-header">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
     <h1>Welcome to My Portfolio</h1>
     <button
-      type="button"
+      id="menu-toggle"
       class="menu-toggle"
+      type="button"
       aria-expanded="false"
       aria-controls="primary-nav"
-      aria-label="Toggle navigation menu"
     >
       Menu
     </button>
-    <nav id="primary-nav" aria-label="Main navigation">
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="Projects.html">Projects</a></li>
+    <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="about.html">About</a></li>
-        <li><a href="Contact.html">Contact</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Hi, I'm Devyn.</h2>
-      <img src="greetings.jpeg" alt="Friendly cartoon greeting illustration of a blonde girl waving at a computer" />
-      <p>Front-End Developer creating responsive, accessible, and modern web experiences.
-  <a href="Projects.html" class="btn">View My Projects</a>
-  <a href="Contact.html" class="btn">Contact Me</a>
-</p>
-      <section id="weather-widget" data-lat="39.0911" data-lon="-94.4155" data-location="Independence, MO">
-  <h2>Current Weather</h2>
-  <p class="status-message">Loading weather...</p>
-</section>
+  <main id="main-content">
+    <section class="card intro-card" aria-labelledby="intro-heading">
+      <h2 id="intro-heading">Hi, I'm Devyn.</h2>
+      <p>
+        I'm building my portfolio and experimenting with HTML, CSS, and
+        JavaScript to create interactive, user-friendly web experiences.
+      </p>
     </section>
-    <section id="list-builder" class="card" aria-labelledby="list-builder-heading">
-    <h3 id="list-builder-heading">make me a list</h3>
-    <p>Add me an item for improvement, then remove it using its Remove button if you'd like.</p>
-    <form id="list-form">
-      <label for="list-input">New item</label>
-      <input id="list-input" type="text" placeholder="Enter a list item" autocomplete="off" />
-      <button type="submit">Add Item</button>
-    </form>
-    <p id="empty-message">Your list is empty. Add your first item!</p>
-    <ul id="dynamic-list" aria-live="polite">
-    </ul>
-  </section>
-  </ul>
+
+    <section class="card weather-card" aria-labelledby="weather-heading">
+      <h2 id="weather-heading">Local Weather</h2>
+      <div id="weather-widget" aria-live="polite">
+        <p>Loading weather information...</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="list-builder-heading">
+      <h2 id="list-builder-heading">Improvement List</h2>
+      <form id="list-form" class="list-form">
+        <label for="list-input">Add an item to improve</label>
+        <input
+          id="list-input"
+          name="item"
+          type="text"
+          placeholder="Add an item to improve..."
+          required
+        />
+        <button type="submit">Add Item</button>
+      </form>
+      <ul id="dynamic-list" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" id="github-profile-card" aria-labelledby="github-heading">
+      <h2 id="github-heading">GitHub Profile</h2>
+      <p>
+        Explore more of my work and experiments on
+        <a
+          href="https://github.com/devyn869/Portfolio-"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Devyn's GitHub Profile
+        </a>.
+      </p>
     </section>
   </main>
-   <section id="github-profile-card" class="card" data-username="devyn869" aria-label="GitHub profile">
-  <h2>GitHub Profile</h2>
-  <p><strong>@devyn869</strong> — Devyn</p>
-  <p>
-    <a href="https://github.com/devyn869" target="_blank" rel="noopener noreferrer">View GitHub Profile</a> ·
-    <a href="https://github.com/devyn869/Portfolio-" target="_blank" rel="noopener noreferrer">View Portfolio Repository</a>
-  </p>
-</section>
-  <footer>
-    <p>&copy; 2026 Devyn. Check out the source code: <a href="https://github.com/devyn869/Portfolio-" aria-label="View GitHub Repository for Portfolio Project">Portfolio Repository</a></p>
-  </footer>
 
-  <script src="script.js" defer></script>
+  <footer class="site-footer">
+    <p>
+      &copy; <span id="year">2026</span> Devyn.
+      <a
+        href="https://github.com/devyn869/Portfolio-"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Source Code on GitHub
+      </a>
+    </p>
+  </footer>
 </body>
 </html>
