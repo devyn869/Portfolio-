@@ -8,7 +8,7 @@
 2. Visual Design (Gestalt Principles & Palette)
 * **Proximity:** I used proximity to group related portfolio project cards together, placing description text and links closely associated with their respective preview images.
 * **Similarity:** I applied similarity by giving all primary call-to-action buttons identical styling (background color, padding, and border radius) to create a cohesive user experience.
-* **Color Palette:** Maintained a consistent color palette across all three pages consisting of a deep navy primary (`#1A2530`), a dark pink, and an off-white background (`#F9F9F9`).
+* **Color Palette:** Maintained a consistent color palette across all three pages consisting of a deep navy primary (`#1A2530`), navy, and an off-white background (`#F9F9F9`).
 
 3. Accessible Form
 * Built a semantic contact form using proper `<label>` elements explicitly tied to their inputs via `for` and `id` attributes.
