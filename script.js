@@ -1,280 +1,370 @@
-function escapeHTML(str) {
-  return String(str ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+/**
+ * Escapes HTML special characters to prevent markup injection when rendering strings.
+ * @param {unknown} value - Raw value to escape.
+ * @returns {string} HTML-safe string.
+ */
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function initMobileNav() {
-  const navToggle = document.querySelector("[data-nav-toggle]");
-  const navMenu = document.querySelector("[data-nav-menu]");
-  if (!navToggle || !navMenu) return;
+/**
+ * Formats a numeric value with optional rounding and suffix, falling back safely.
+ * @param {unknown} value - Candidate numeric value.
+ * @param {string} [suffix=""] - Optional unit suffix (e.g., "°F", " mph").
+ * @param {string} [fallback="N/A"] - Fallback text when value is not a finite number.
+ * @returns {string}
+ */
+function formatRoundedNumber(value, suffix = "", fallback = "N/A") {
+  return typeof value === "number" && Number.isFinite(value)
+    ? `${Math.round(value)}${suffix}`
+    : `${fallback}${suffix}`;
+}
 
-  navToggle.addEventListener("click", () => {
-    const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
-    navToggle.setAttribute("aria-expanded", String(!isExpanded));
-    navMenu.classList.toggle("is-open", !isExpanded);
+/**
+ * Finds the error element associated with a form field.
+ * @param {HTMLElement} field - Form control element.
+ * @returns {HTMLElement | null}
+ */
+function getErrorElement(field) {
+  if (!field) return null;
+  const scopedError = field.parentElement?.querySelector(".error-message");
+  if (scopedError) return scopedError;
+
+  if (field.id) {
+    return document.querySelector(`#${CSS.escape(field.id)}-error`);
+  }
+  return null;
+}
+
+/**
+ * Displays a validation message for a form field and marks it invalid.
+ * @param {HTMLElement} field - Form control element.
+ * @param {string} message - Validation message to display.
+ */
+function showFieldError(field, message) {
+  const errorEl = getErrorElement(field);
+  field.setAttribute("aria-invalid", "true");
+  field.classList.add("is-invalid");
+
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+}
+
+/**
+ * Clears validation state and message for a form field.
+ * @param {HTMLElement} field - Form control element.
+ */
+function clearFieldError(field) {
+  const errorEl = getErrorElement(field);
+  field.removeAttribute("aria-invalid");
+  field.classList.remove("is-invalid");
+
+  if (errorEl) {
+    errorEl.textContent = "";
+    errorEl.hidden = true;
+  }
+}
+
+/**
+ * Initializes mobile navigation drawer/menu toggling and outside/Escape dismissal.
+ */
+function initMobileNav() {
+  const toggleBtn = document.querySelector("[data-nav-toggle], .nav-toggle, #nav-toggle");
+  const navMenu = document.querySelector("[data-nav-menu], .nav-menu, #nav-menu");
+  if (!toggleBtn || !navMenu) return;
+
+  const setExpanded = (isOpen) => {
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    navMenu.classList.toggle("is-open", isOpen);
+    navMenu.hidden = !isOpen && navMenu.hasAttribute("data-collapsible");
+  };
+
+  setExpanded(toggleBtn.getAttribute("aria-expanded") === "true");
+
+  toggleBtn.addEventListener("click", () => {
+    const currentlyOpen = toggleBtn.getAttribute("aria-expanded") === "true";
+    setExpanded(!currentlyOpen);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggleBtn.getAttribute("aria-expanded") === "true") {
+      setExpanded(false);
+      toggleBtn.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
+    if (!isOpen) return;
+
+    const target = event.target;
+    if (target instanceof Node && !navMenu.contains(target) && !toggleBtn.contains(target)) {
+      setExpanded(false);
+    }
   });
 }
 
-function initContactFormValidation() {
-  const form = document.querySelector("#contact-form");
-  if (!form) return;
+/**
+ * Validates a single form control based on required status, type, and length.
+ * @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} field
+ * @returns {boolean} True when valid.
+ */
+function validateField(field) {
+  const value = typeof field.value === "string" ? field.value.trim() : "";
 
-  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
-
-  function showError(field, message) {
-    const errorEl =
-      field.parentElement?.querySelector(".error-message") ||
-      document.querySelector(`#${field.id}-error`);
-    field.setAttribute("aria-invalid", "true");
-    if (errorEl) {
-      errorEl.textContent = message;
-    }
+  if (field.hasAttribute("required") && !value) {
+    showFieldError(field, "This field is required.");
+    return false;
   }
 
-  function clearError(field) {
-    const errorEl =
-      field.parentElement?.querySelector(".error-message") ||
-      document.querySelector(`#${field.id}-error`);
-    field.removeAttribute("aria-invalid");
-    if (errorEl) {
-      errorEl.textContent = "";
-    }
-  }
-
-  function validateField(field) {
-    const value = field.value.trim();
-    if (field.hasAttribute("required") && !value) {
-      showError(field, "This field is required.");
+  if (field instanceof HTMLInputElement && field.type === "email" && value) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(value)) {
+      showFieldError(field, "Please enter a valid email address.");
       return false;
     }
-
-    if (field.type === "email" && value) {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value)) {
-        showError(field, "Please enter a valid email address.");
-        return false;
-      }
-    }
-
-    clearError(field);
-    return true;
   }
 
+  if (field.minLength > 0 && value && value.length < field.minLength) {
+    showFieldError(field, `Please enter at least ${field.minLength} characters.`);
+    return false;
+  }
+
+  clearFieldError(field);
+  return true;
+}
+
+/**
+ * Initializes client-side validation and accessible feedback for #contact-form.
+ */
+function initContactFormValidation() {
+  const form = document.getElementById("contact-form");
+  if (!(form instanceof HTMLFormElement)) return;
+
+  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
+  const statusEl = form.querySelector("#form-status, .form-status");
+
   fields.forEach((field) => {
-    field.addEventListener("blur", () => validateField(field));
     field.addEventListener("input", () => {
       if (field.getAttribute("aria-invalid") === "true") {
         validateField(field);
       }
     });
+
+    field.addEventListener("blur", () => {
+      validateField(field);
+    });
   });
 
   form.addEventListener("submit", (event) => {
-    const isFormValid = fields.every((field) => validateField(field));
+    let firstInvalidField = null;
+    let isFormValid = true;
+
+    for (const field of fields) {
+      if (field instanceof HTMLInputElement && ["submit", "button", "reset", "hidden"].includes(field.type)) {
+        continue;
+      }
+      const valid = validateField(field);
+      if (!valid && !firstInvalidField) {
+        firstInvalidField = field;
+      }
+      if (!valid) {
+        isFormValid = false;
+      }
+    }
+
     if (!isFormValid) {
       event.preventDefault();
-      const firstInvalid = fields.find((field) => field.getAttribute("aria-invalid") === "true");
-      firstInvalid?.focus();
+      firstInvalidField?.focus();
+      if (statusEl) {
+        statusEl.textContent = "Please fix the highlighted fields before submitting.";
+      }
+    } else if (statusEl) {
+      statusEl.textContent = "";
     }
   });
 }
-async function initGitHubProfileCard() {
-  const container = document.querySelector("#github-profile-card");
+
+/**
+ * Initializes toggle behavior for expandable contact details.
+ */
+function initContactDetailsToggle() {
+  const button = document.querySelector(
+    "[data-contact-toggle], #toggle-contact-details, .contact-toggle"
+  );
+  const panel = document.querySelector(
+    "[data-contact-panel], #contact-details, .contact-details"
+  );
+  if (!button || !panel) return;
+
+  const isInitiallyExpanded = button.getAttribute("aria-expanded") === "true";
+  panel.hidden = !isInitiallyExpanded;
+
+  button.addEventListener("click", () => {
+    const nextExpanded = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(nextExpanded));
+    panel.hidden = !nextExpanded;
+  });
+}
+
+/**
+ * Initializes dynamic list rendering/filtering if a target container is present.
+ */
+function initDynamicList() {
+  const container = document.getElementById("dynamic-list");
   if (!container) return;
 
-  const username = container.dataset.username || "devyn869";
-  container.setAttribute("aria-live", "polite");
-  container.innerHTML = `<p class="status-message">Loading GitHub profile for @${escapeHTML(username)}...</p>`;
+  const rawItems = container.dataset.items;
+  if (!rawItems) return;
 
   try {
-    const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
-    if (!response.ok) {
-      throw new Error(`GitHub API responded with status ${response.status}`);
-    }
+    const parsed = JSON.parse(rawItems);
+    if (!Array.isArray(parsed)) return;
 
-    const data = await response.json();
-    const safeName = escapeHTML(data.name || data.login);
-    const safeBio = escapeHTML(
-      data.bio || "Front-end developer building accessible web experiences."
-    );
-    const safeLocation = data.location
-      ? `<p class="github-location">${escapeHTML(data.location)}</p>`
-      : "";
+    const fragment = document.createDocumentFragment();
+    parsed.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = typeof item === "string" ? item : String(item?.label ?? item?.name ?? "");
+      if (li.textContent) {
+        fragment.appendChild(li);
+      }
+    });
 
-    container.innerHTML = `
-      <div class="github-card">
-        <h3>${safeName}</h3>
-        <p class="github-bio">${safeBio}</p>
-        ${safeLocation}
-      </div>
-    `;
+    container.replaceChildren(fragment);
   } catch (error) {
-    container.innerHTML = `
-      <div class="github-error" role="alert">
-        <p>Unable to load GitHub profile right now.</p>
-        <p class="error-detail">${escapeHTML(error.message)}</p>
-      </div>
-    `;
+    console.warn("Unable to parse dynamic list items:", error);
   }
 }
 
-function initDynamicList() {
-  const listForm = document.getElementById("list-form");
-  const listInput = document.getElementById("list-input");
-  const dynamicList = document.getElementById("dynamic-list");
-  const emptyMessage = document.getElementById("empty-message");
+/**
+ * Fetches and renders a GitHub user profile card with explicit rate-limit handling.
+ */
+async function initGitHubProfileCard() {
+  const card = document.getElementById("github-profile");
+  if (!card) return;
 
-  if (!listForm || !listInput || !dynamicList || !emptyMessage) return;
+  const username = (card.dataset.username || "devyn869").trim();
+  if (!username) return;
 
-  function updateEmptyState() {
-    const hasItems = dynamicList.children.length > 0;
-    emptyMessage.classList.toggle("hidden", hasItems);
-  }
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 8000);
 
-  listForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  try {
+    const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    });
 
-    const itemText = listInput.value.trim();
-    if (!itemText) {
-      listInput.focus();
+    if (!response.ok) {
+      if (response.status === 403 || response.status === 429) {
+        card.innerHTML = `<p class="error-message">GitHub API rate limit reached. Please try again shortly.</p>`;
+        return;
+      }
+      if (response.status === 404) {
+        card.innerHTML = `<p class="error-message">GitHub profile not found.</p>`;
+        return;
+      }
+      throw new Error(`GitHub request failed with status ${response.status}`);
+    }
+
+    const data = await response.json();
+    const safeName = escapeHTML(data.name || data.login || username);
+    const safeLogin = escapeHTML(data.login || username);
+    const safeBio = escapeHTML(data.bio || "No bio provided.");
+    const safeAvatar = escapeHTML(data.avatar_url || "");
+    const safeUrl = escapeHTML(data.html_url || `https://github.com/${username}`);
+    const publicRepos = formatRoundedNumber(data.public_repos, "", "0");
+    const followers = formatRoundedNumber(data.followers, "", "0");
+
+    card.innerHTML = `
+      <div class="github-card">
+        ${safeAvatar ? `<img src="${safeAvatar}" alt="${safeName} avatar" class="github-avatar" loading="lazy" />` : ""}
+        <div class="github-info">
+          <h3><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeName}</a></h3>
+          <p class="github-handle">@${safeLogin}</p>
+          <p class="github-bio">${safeBio}</p>
+          <p class="github-stats">Repos: <strong>${publicRepos}</strong> · Followers: <strong>${followers}</strong></p>
+        </div>
+      </div>
+    `;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      card.innerHTML = `<p class="error-message">GitHub profile request timed out.</p>`;
       return;
     }
-
-    const listItem = document.createElement("li");
-    listItem.className = "list-item";
-
-    const labelSpan = document.createElement("span");
-    labelSpan.textContent = itemText;
-
-    const removeButton = document.createElement("button");
-    removeButton.type = "button";
-    removeButton.className = "remove-btn";
-    removeButton.textContent = "Remove";
-    removeButton.setAttribute("aria-label", `Remove ${itemText}`);
-
-    listItem.append(labelSpan, removeButton);
-    dynamicList.appendChild(listItem);
-
-    listInput.value = "";
-    listInput.focus();
-    updateEmptyState();
-  });
-
-  dynamicList.addEventListener("click", (event) => {
-    const removeButton = event.target.closest(".remove-btn");
-    if (!removeButton) return;
-
-    const listItem = removeButton.closest(".list-item");
-    if (listItem) {
-      listItem.remove();
-      updateEmptyState();
-    }
-  });
-
-  updateEmptyState();
+    console.error("Failed to load GitHub profile:", error);
+    card.innerHTML = `<p class="error-message">Unable to load GitHub profile right now.</p>`;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
-initDynamicList();
-const WEATHER_LABELS = {
-  0: "Clear sky",
-  1: "Mainly clear",
-  2: "Partly cloudy",
-  3: "Overcast",
-  45: "Fog",
-  48: "Rime fog",
-  51: "Light drizzle",
-  53: "Moderate drizzle",
-  55: "Dense drizzle",
-  61: "Slight rain",
-  63: "Moderate rain",
-  65: "Heavy rain",
-  71: "Slight snow",
-  73: "Moderate snow",
-  75: "Heavy snow",
-  80: "Rain showers",
-  85: "Snow showers",
-  95: "Thunderstorm"
-};
-
+/**
+ * Fetches and renders current weather data from Open-Meteo using data-* coordinates or defaults.
+ */
 async function initWeatherWidget() {
-  const container = document.querySelector("#weather-widget");
-  if (!container) return;
+  const widget = document.getElementById("weather-widget");
+  if (!widget) return;
 
-  const lat = container.dataset.lat || "39.0911";
-  const lon = container.dataset.lon || "-94.4155";
-  const label = container.dataset.location || "Local Weather";
+  const lat = widget.dataset.lat || "39.0911";
+  const lon = widget.dataset.lon || "-94.4155";
+  const locationLabel = widget.dataset.location || "Local Weather";
 
-  container.setAttribute("aria-live", "polite");
-  container.innerHTML = `
-    <h2>Current Weather</h2>
-    <p class="status-message">Loading weather for ${escapeHTML(label)}...</p>
-  `;
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", lat);
+  url.searchParams.set("longitude", lon);
+  url.searchParams.set("current", "temperature_2m,apparent_temperature,wind_speed_10m");
+  url.searchParams.set("temperature_unit", "fahrenheit");
+  url.searchParams.set("wind_speed_unit", "mph");
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 8000);
 
   try {
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
-      `&longitude=${encodeURIComponent(lon)}` +
-      `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m` +
-      `&temperature_unit=fahrenheit&wind_speed_unit=mph`;
-
-    const response = await fetch(url);
+    const response = await fetch(url.toString(), { signal: controller.signal });
     if (!response.ok) {
-      throw new Error(`Weather API responded with status ${response.status}`);
+      throw new Error(`Weather request failed with status ${response.status}`);
     }
 
-    const data = await response.json();
-    const current = data.current || {};
-    const condition = WEATHER_LABELS[current.weather_code] || `Code ${current.weather_code ?? "N/A"}`;
+    const payload = await response.json();
+    const current = payload?.current ?? {};
 
-    container.innerHTML = `
-      <h2>Current Weather</h2>
-      <div class="weather-card">
-        <p class="weather-location"><strong>${escapeHTML(label)}</strong></p>
-        <p class="weather-temp">${escapeHTML(Math.round(current.temperature_2m))}°F (feels like ${escapeHTML(Math.round(current.apparent_temperature))}°F)</p>
-        <p class="weather-condition">${escapeHTML(condition)}</p>
-        <p class="weather-wind">Wind: ${escapeHTML(Math.round(current.wind_speed_10m))} mph</p>
+    const tempText = escapeHTML(formatRoundedNumber(current.temperature_2m, "°F"));
+    const feelsLikeText = escapeHTML(formatRoundedNumber(current.apparent_temperature, "°F"));
+    const windText = escapeHTML(formatRoundedNumber(current.wind_speed_10m, " mph"));
+    const safeLocation = escapeHTML(locationLabel);
+
+    widget.innerHTML = `
+      <div class="weather-summary">
+        <h3>${safeLocation}</h3>
+        <p class="weather-temp"><strong>${tempText}</strong> (Feels like ${feelsLikeText})</p>
+        <p class="weather-wind">Wind: ${windText}</p>
       </div>
     `;
   } catch (error) {
-    container.innerHTML = `
-      <h2>Current Weather</h2>
-      <div class="weather-error" role="alert">
-        <p>Unable to load weather right now.</p>
-        <p class="error-detail">${escapeHTML(error.message)}</p>
-      </div>
-    `;
+    if (error instanceof DOMException && error.name === "AbortError") {
+      widget.innerHTML = `<p class="error-message">Weather request timed out.</p>`;
+      return;
+    }
+    console.error("Failed to load weather data:", error);
+    widget.innerHTML = `<p class="error-message">Unable to load weather right now.</p>`;
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 }
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof initMobileNav === "function") initMobileNav();
-  if (typeof initContactFormValidation === "function") initContactFormValidation();
-  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
-  if (typeof initWeatherWidget === "function") initWeatherWidget();
-});
-function initContactDetailsToggle() {
-  const toggleBtn = document.querySelector("#toggle-details-btn");
-  const extraInfo = document.querySelector("#extra-contact-info");
-  if (!toggleBtn || !extraInfo) return;
 
-  toggleBtn.addEventListener("click", () => {
-    const isHidden = extraInfo.hasAttribute("hidden");
-    if (isHidden) {
-      extraInfo.removeAttribute("hidden");
-      toggleBtn.setAttribute("aria-expanded", "true");
-    } else {
-      extraInfo.setAttribute("hidden", "");
-      toggleBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-}
 document.addEventListener("DOMContentLoaded", () => {
-  if (typeof initMobileNav === "function") initMobileNav();
-  if (typeof initContactFormValidation === "function") initContactFormValidation();
-  if (typeof initContactDetailsToggle === "function") initContactDetailsToggle();
-  if (typeof initGitHubProfileCard === "function") initGitHubProfileCard();
-  if (typeof initWeatherWidget === "function") initWeatherWidget();
+  initMobileNav();
+  initContactFormValidation();
+  initContactDetailsToggle();
+  initDynamicList();
+  initGitHubProfileCard();
+  initWeatherWidget();
 });
