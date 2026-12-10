@@ -105,3 +105,153 @@ function initWeatherWidget() {
   if (!weatherEl) return;
   weatherEl.innerHTML = "<p>Weather updates available when connected.</p>";
 }
+document.addEventListener("DOMContentLoaded", () => {
+  initContactDetailsToggle();
+  initContactFormValidation();
+});
+
+function initContactDetailsToggle() {
+  const toggleBtn = document.getElementById("toggle-details-btn");
+  const detailsSection = document.getElementById("extra-contact-info");
+
+  if (!toggleBtn || !detailsSection) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
+    const nextExpanded = !isExpanded;
+
+    toggleBtn.setAttribute("aria-expanded", String(nextExpanded));
+    detailsSection.hidden = !nextExpanded;
+    toggleBtn.textContent = nextExpanded
+      ? "Hide Response Time & Direct Info"
+      : "Show Response Time & Direct Info";
+  });
+}
+
+function initContactFormValidation() {
+  const form = document.getElementById("contact-form");
+  if (!form) return;
+
+  const nameInput = document.getElementById("name");
+  const emailInput = document.getElementById("email");
+  const phoneInput = document.getElementById("phone");
+  const messageInput = document.getElementById("message");
+  const statusEl = document.getElementById("form-status");
+
+  const fields = [nameInput, emailInput, phoneInput, messageInput].filter(Boolean);
+
+  function setFieldState(field, errorMessage) {
+    if (!field) return;
+
+    const errorId = field.getAttribute("aria-describedby") || `${field.id}-error`;
+    const errorEl = errorId ? document.getElementById(errorId) : null;
+    const hasError = Boolean(errorMessage);
+
+    field.setAttribute("aria-invalid", String(hasError));
+    field.classList.toggle("input-error", hasError);
+
+    if (errorEl) {
+      errorEl.textContent = errorMessage || "";
+    }
+  }
+
+  function validateField(field) {
+    if (!field) return true;
+    const value = field.value.trim();
+
+    if (field === nameInput) {
+      if (!value) {
+        setFieldState(field, "Please enter your full name.");
+        return false;
+      }
+      setFieldState(field, "");
+      return true;
+    }
+
+    if (field === emailInput) {
+      if (!value) {
+        setFieldState(field, "Please enter your email address.");
+        return false;
+      }
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(value)) {
+        setFieldState(field, "Please enter a valid email address.");
+        return false;
+      }
+      setFieldState(field, "");
+      return true;
+    }
+
+    if (field === phoneInput) {
+      if (!value) {
+        setFieldState(field, "Please enter your phone number.");
+        return false;
+      }
+      const digitsOnly = value.replace(/\D/g, "");
+      if (digitsOnly.length < 7) {
+        setFieldState(field, "Please enter a valid phone number.");
+        return false;
+      }
+      setFieldState(field, "");
+      return true;
+    }
+
+    if (field === messageInput) {
+      if (!value) {
+        setFieldState(field, "Please enter a message.");
+        return false;
+      }
+      setFieldState(field, "");
+      return true;
+    }
+
+    return true;
+  }
+
+  fields.forEach((field) => {
+    field.addEventListener("input", () => {
+      if (field.getAttribute("aria-invalid") === "true" || field.value.trim()) {
+        validateField(field);
+      }
+    });
+
+    field.addEventListener("blur", () => {
+      validateField(field);
+    });
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    let firstInvalidField = null;
+    let allValid = true;
+
+    fields.forEach((field) => {
+      const valid = validateField(field);
+      if (!valid && !firstInvalidField) {
+        firstInvalidField = field;
+      }
+      if (!valid) {
+        allValid = false;
+      }
+    });
+
+    if (!allValid) {
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+      firstInvalidField?.focus();
+      return;
+    }
+
+    const selectedMethod =
+      form.querySelector('input[name="contact-method"]:checked')?.value || "email";
+
+    if (statusEl) {
+      statusEl.textContent = `Thanks, ${nameInput.value.trim()}! Your message is ready—we'll follow up via ${selectedMethod}.`;
+    }
+
+    form.reset();
+    fields.forEach((field) => setFieldState(field, ""));
+  });
+}
