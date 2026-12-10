@@ -309,3 +309,36 @@ document.addEventListener("DOMContentLoaded", () => {
  Add a refresh button to widgets 
 
  Review HTML markup for these widgets
+function initMobileNav() {
+  const navToggle = document.querySelector("[data-nav-toggle]");
+  const navMenu = document.querySelector("[data-nav-menu]");
+  if (!navToggle || !navMenu) return;
+
+  function setMenuState(isOpen) {
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+    navMenu.classList.toggle("is-open", isOpen);
+  }
+
+  navToggle.addEventListener("click", () => {
+    const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
+    setMenuState(!isExpanded);
+  });
+
+  navMenu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) {
+      setMenuState(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+      setMenuState(false);
+      navToggle.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 768) {
+      setMenuState(false);
+    }
+  });
