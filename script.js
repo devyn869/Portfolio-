@@ -190,3 +190,54 @@ function initDynamicList() {
 document.addEventListener("DOMContentLoaded", () => {
   initDynamicList();
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("list-form");
+  const input = document.getElementById("list-input");
+  const list = document.getElementById("dynamic-list");
+
+  if (!form || !input || !list) return;
+
+  const STORAGE_KEY = "improvementItems";
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+  function saveAndRender() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    list.innerHTML = "";
+
+    items.forEach((text, index) => {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Delete";
+      delBtn.dataset.index = String(index);
+
+      li.append(span, delBtn);
+      list.appendChild(li);
+    });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = input.value.trim();
+    if (!value) return;
+
+    items.push(value);
+    input.value = "";
+    saveAndRender();
+  });
+
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-index]");
+    if (!btn) return;
+
+    const index = Number(btn.dataset.index);
+    items.splice(index, 1);
+    saveAndRender();
+  });
+
+  saveAndRender();
+});
