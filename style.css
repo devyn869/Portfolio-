@@ -218,3 +218,22 @@ input:focus-visible,
     padding: 2rem;
   }
 }
+/* Target form controls and containers on the contact page */
+#contact-form input,
+#contact-form textarea,
+#contact-form select,
+#contact-form fieldset,
+#extra-contact-info {
+  border: 1px solid var(--border-color, #444);
+  border-radius: 8px;
+  background-color: var(--surface-color, transparent);
+  color: inherit;
+}
+
+/* Keep focus border intentional instead of default bright white */
+#contact-form input:focus,
+#contact-form textarea:focus,
+#contact-form select:focus {
+  outline: none;
+  border-color: var(--accent-color, #6c8cff);
+}
