@@ -32,12 +32,14 @@ function formatRoundedNumber(value, suffix = "", fallback = "N/A") {
  */
 function getErrorElement(field) {
   if (!field) return null;
+
   const scopedError = field.parentElement?.querySelector(".error-message");
   if (scopedError) return scopedError;
 
   if (field.id) {
     return document.querySelector(`#${CSS.escape(field.id)}-error`);
   }
+
   return null;
 }
 
@@ -47,13 +49,13 @@ function getErrorElement(field) {
  * @param {string} message - Validation message to display.
  */
 function showFieldError(field, message) {
-  const errorEl = getErrorElement(field);
+  if (!field) return;
   field.setAttribute("aria-invalid", "true");
   field.classList.add("is-invalid");
 
+  const errorEl = getErrorElement(field);
   if (errorEl) {
     errorEl.textContent = message;
-    errorEl.hidden = false;
   }
 }
 
@@ -62,314 +64,129 @@ function showFieldError(field, message) {
  * @param {HTMLElement} field - Form control element.
  */
 function clearFieldError(field) {
-  const errorEl = getErrorElement(field);
+  if (!field) return;
   field.removeAttribute("aria-invalid");
   field.classList.remove("is-invalid");
 
+  const errorEl = getErrorElement(field);
   if (errorEl) {
     errorEl.textContent = "";
-    errorEl.hidden = true;
   }
 }
 
 /**
- * Initializes mobile navigation drawer/menu toggling and outside/Escape dismissal.
- */
-function initMobileNav() {
-  const toggleBtn = document.querySelector("[data-nav-toggle], .nav-toggle, #nav-toggle");
-  const navMenu = document.querySelector("[data-nav-menu], .nav-menu, #nav-menu");
-  if (!toggleBtn || !navMenu) return;
-
-  const setExpanded = (isOpen) => {
-    toggleBtn.setAttribute("aria-expanded", String(isOpen));
-    navMenu.classList.toggle("is-open", isOpen);
-    navMenu.hidden = !isOpen && navMenu.hasAttribute("data-collapsible");
-  };
-
-  setExpanded(toggleBtn.getAttribute("aria-expanded") === "true");
-
-  toggleBtn.addEventListener("click", () => {
-    const currentlyOpen = toggleBtn.getAttribute("aria-expanded") === "true";
-    setExpanded(!currentlyOpen);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && toggleBtn.getAttribute("aria-expanded") === "true") {
-      setExpanded(false);
-      toggleBtn.focus();
-    }
-  });
-
-  document.addEventListener("click", (event) => {
-    const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
-    if (!isOpen) return;
-
-    const target = event.target;
-    if (target instanceof Node && !navMenu.contains(target) && !toggleBtn.contains(target)) {
-      setExpanded(false);
-    }
-  });
-}
-
-/**
- * Validates a single form control based on required status, type, and length.
- * @param {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} field
- * @returns {boolean} True when valid.
- */
-function validateField(field) {
-  const value = typeof field.value === "string" ? field.value.trim() : "";
-
-  if (field.hasAttribute("required") && !value) {
-    showFieldError(field, "This field is required.");
-    return false;
-  }
-
-  if (field instanceof HTMLInputElement && field.type === "email" && value) {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(value)) {
-      showFieldError(field, "Please enter a valid email address.");
-      return false;
-    }
-  }
-
-  if (field.minLength > 0 && value && value.length < field.minLength) {
-    showFieldError(field, `Please enter at least ${field.minLength} characters.`);
-    return false;
-  }
-
-  clearFieldError(field);
-  return true;
-}
-
-/**
- * Initializes client-side validation and accessible feedback for #contact-form.
- */
-function initContactFormValidation() {
-  const form = document.getElementById("contact-form");
-  if (!(form instanceof HTMLFormElement)) return;
-
-  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
-  const statusEl = form.querySelector("#form-status, .form-status");
-
-  fields.forEach((field) => {
-    field.addEventListener("input", () => {
-      if (field.getAttribute("aria-invalid") === "true") {
-        validateField(field);
-      }
-    });
-
-    field.addEventListener("blur", () => {
-      validateField(field);
-    });
-  });
-
-  form.addEventListener("submit", (event) => {
-    let firstInvalidField = null;
-    let isFormValid = true;
-
-    for (const field of fields) {
-      if (field instanceof HTMLInputElement && ["submit", "button", "reset", "hidden"].includes(field.type)) {
-        continue;
-      }
-      const valid = validateField(field);
-      if (!valid && !firstInvalidField) {
-        firstInvalidField = field;
-      }
-      if (!valid) {
-        isFormValid = false;
-      }
-    }
-
-    if (!isFormValid) {
-      event.preventDefault();
-      firstInvalidField?.focus();
-      if (statusEl) {
-        statusEl.textContent = "Please fix the highlighted fields before submitting.";
-      }
-    } else if (statusEl) {
-      statusEl.textContent = "";
-    }
-  });
-}
-
-/**
- * Initializes toggle behavior for expandable contact details.
- */
-function initContactDetailsToggle() {
-  const button = document.querySelector(
-    "[data-contact-toggle], #toggle-contact-details, .contact-toggle"
-  );
-  const panel = document.querySelector(
-    "[data-contact-panel], #contact-details, .contact-details"
-  );
-  if (!button || !panel) return;
-
-  const isInitiallyExpanded = button.getAttribute("aria-expanded") === "true";
-  panel.hidden = !isInitiallyExpanded;
-
-  button.addEventListener("click", () => {
-    const nextExpanded = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", String(nextExpanded));
-    panel.hidden = !nextExpanded;
-  });
-}
-
-/**
- * Initializes dynamic list rendering/filtering if a target container is present.
+ * Initializes add, delete, and localStorage persistence for the improvement list.
  */
 function initDynamicList() {
-  const container = document.getElementById("dynamic-list");
-  if (!container) return;
+  const listEl = document.getElementById("dynamic-list");
+  const formEl = document.getElementById("list-form");
+  const inputEl = document.getElementById("list-input");
 
-  const rawItems = container.dataset.items;
-  if (!rawItems) return;
+  if (!listEl || !formEl || !inputEl) return;
 
-  try {
-    const parsed = JSON.parse(rawItems);
-    if (!Array.isArray(parsed)) return;
+  const STORAGE_KEY = "devyn_portfolio_improvement_list_v1";
 
-    const fragment = document.createDocumentFragment();
-    parsed.forEach((item) => {
+  function parseListItems(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return null;
+      return parsed
+        .map((entry) => String(entry ?? "").trim())
+        .filter((entry) => entry.length > 0);
+    } catch {
+      return null;
+    }
+  }
+
+  function loadInitialItems() {
+    let savedRaw = null;
+    try {
+      savedRaw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      savedRaw = null;
+    }
+
+    const fromStorage = parseListItems(savedRaw);
+    if (fromStorage) return fromStorage;
+
+    const fromDataAttr = parseListItems(listEl.dataset.items);
+    if (fromDataAttr) return fromDataAttr;
+
+    return [];
+  }
+
+  let items = loadInitialItems();
+
+  function saveItems() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota or restricted storage errors
+    }
+  }
+
+  function renderList() {
+    listEl.replaceChildren();
+
+    items.forEach((itemText, index) => {
       const li = document.createElement("li");
-      li.textContent = typeof item === "string" ? item : String(item?.label ?? item?.name ?? "");
-      if (li.textContent) {
-        fragment.appendChild(li);
-      }
-    });
+      li.className = "improvement-item";
 
-    container.replaceChildren(fragment);
-  } catch (error) {
-    console.warn("Unable to parse dynamic list items:", error);
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "improvement-text";
+      labelSpan.textContent = itemText;
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "delete-item-btn";
+      deleteBtn.dataset.index = String(index);
+      deleteBtn.setAttribute("aria-label", `Delete ${itemText}`);
+      deleteBtn.textContent = "Delete";
+
+      li.append(labelSpan, deleteBtn);
+      listEl.appendChild(li);
+    });
   }
-}
 
-/**
- * Fetches and renders a GitHub user profile card with explicit rate-limit handling.
- */
-async function initGitHubProfileCard() {
-  const card = document.getElementById("github-profile");
-  if (!card) return;
+  inputEl.addEventListener("input", () => {
+    clearFieldError(inputEl);
+  });
 
-  const username = (card.dataset.username || "devyn869").trim();
-  if (!username) return;
+  formEl.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const trimmed = inputEl.value.trim();
 
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      if (response.status === 403 || response.status === 429) {
-        card.innerHTML = `<p class="error-message">GitHub API rate limit reached. Please try again shortly.</p>`;
-        return;
-      }
-      if (response.status === 404) {
-        card.innerHTML = `<p class="error-message">GitHub profile not found.</p>`;
-        return;
-      }
-      throw new Error(`GitHub request failed with status ${response.status}`);
-    }
-
-    const data = await response.json();
-    const safeName = escapeHTML(data.name || data.login || username);
-    const safeLogin = escapeHTML(data.login || username);
-    const safeBio = escapeHTML(data.bio || "No bio provided.");
-    const safeAvatar = escapeHTML(data.avatar_url || "");
-    const safeUrl = escapeHTML(data.html_url || `https://github.com/${username}`);
-    const publicRepos = formatRoundedNumber(data.public_repos, "", "0");
-    const followers = formatRoundedNumber(data.followers, "", "0");
-
-    card.innerHTML = `
-      <div class="github-card">
-        ${safeAvatar ? `<img src="${safeAvatar}" alt="${safeName} avatar" class="github-avatar" loading="lazy" />` : ""}
-        <div class="github-info">
-          <h3><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeName}</a></h3>
-          <p class="github-handle">@${safeLogin}</p>
-          <p class="github-bio">${safeBio}</p>
-          <p class="github-stats">Repos: <strong>${publicRepos}</strong> · Followers: <strong>${followers}</strong></p>
-        </div>
-      </div>
-    `;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      card.innerHTML = `<p class="error-message">GitHub profile request timed out.</p>`;
+    if (!trimmed) {
+      showFieldError(inputEl, "Please enter an item before adding.");
+      inputEl.focus();
       return;
     }
-    console.error("Failed to load GitHub profile:", error);
-    card.innerHTML = `<p class="error-message">Unable to load GitHub profile right now.</p>`;
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-}
 
-/**
- * Fetches and renders current weather data from Open-Meteo using data-* coordinates or defaults.
- */
-async function initWeatherWidget() {
-  const widget = document.getElementById("weather-widget");
-  if (!widget) return;
+    clearFieldError(inputEl);
+    items.push(trimmed);
+    saveItems();
+    renderList();
 
-  const lat = widget.dataset.lat || "39.0911";
-  const lon = widget.dataset.lon || "-94.4155";
-  const locationLabel = widget.dataset.location || "Local Weather";
+    inputEl.value = "";
+    inputEl.focus();
+  });
 
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
-  url.searchParams.set("latitude", lat);
-  url.searchParams.set("longitude", lon);
-  url.searchParams.set("current", "temperature_2m,apparent_temperature,wind_speed_10m");
-  url.searchParams.set("temperature_unit", "fahrenheit");
-  url.searchParams.set("wind_speed_unit", "mph");
+  listEl.addEventListener("click", (event) => {
+    const deleteBtn = event.target.closest(".delete-item-btn");
+    if (!deleteBtn) return;
 
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+    const index = Number(deleteBtn.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
 
-  try {
-    const response = await fetch(url.toString(), { signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(`Weather request failed with status ${response.status}`);
-    }
+    items.splice(index, 1);
+    saveItems();
+    renderList();
+  });
 
-    const payload = await response.json();
-    const current = payload?.current ?? {};
-
-    const tempText = escapeHTML(formatRoundedNumber(current.temperature_2m, "°F"));
-    const feelsLikeText = escapeHTML(formatRoundedNumber(current.apparent_temperature, "°F"));
-    const windText = escapeHTML(formatRoundedNumber(current.wind_speed_10m, " mph"));
-    const safeLocation = escapeHTML(locationLabel);
-
-    widget.innerHTML = `
-      <div class="weather-summary">
-        <h3>${safeLocation}</h3>
-        <p class="weather-temp"><strong>${tempText}</strong> (Feels like ${feelsLikeText})</p>
-        <p class="weather-wind">Wind: ${windText}</p>
-      </div>
-    `;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      widget.innerHTML = `<p class="error-message">Weather request timed out.</p>`;
-      return;
-    }
-    console.error("Failed to load weather data:", error);
-    widget.innerHTML = `<p class="error-message">Unable to load weather right now.</p>`;
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
+  renderList();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initMobileNav();
-  initContactFormValidation();
-  initContactDetailsToggle();
   initDynamicList();
-  initGitHubProfileCard();
-  initWeatherWidget();
 });
-const listEl = document.getElementById("dynamic-list");
-const formEl = document.getElementById("list-form");
-const inputEl = document.getElementById("list-input");
-
-if (!listEl || !formEl || !inputEl) return;
