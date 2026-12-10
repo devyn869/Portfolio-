@@ -64,11 +64,15 @@
           placeholder="Add an item to improve..."
           required
         />
-        <button type="submit">Add Item</button>
+        <button type="submit">Add Item</button                              
       </form>
       <ul id="dynamic-list" aria-live="polite"></ul>
     </section>
+const listEl = document.getElementById("dynamic-list");
+const formEl = document.getElementById("list-form");
+const inputEl = document.getElementById("list-input");
 
+if (!listEl || !formEl || !inputEl) return;
     <section class="card" id="github-profile-card" aria-labelledby="github-heading">
       <h2 id="github-heading">GitHub Profile</h2>
       <p>
