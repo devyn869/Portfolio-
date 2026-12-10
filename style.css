@@ -1,455 +1,149 @@
-h1 {
-  color: navy;
-}
-
-.card-container {
-  display: flex;             /* Turns this element into a flex container */
-  flex-direction: row;       /* Arranges items in a row (default) or 'column' */
-  justify-content: space-between; /* Spreads items out horizontally */
-  align-items: center;       /* Centers items vertically */
-  gap: 24px;                 /* Adds consistent spacing between items */
-  flex-wrap: wrap;           /* Allows items to drop to the next line if space runs out */
-  padding: 20px;
-}
-.card {
-    /* Smaller gap inside the card keeps content closely related */
-    display: flex;
-    flex-direction: column;
-    gap: 12px; 
-}
-/* Applying a shared style to group category tags or buttons together */
-.project-tag {
-    background-color:lightblue; /* Matches your heading color */
-    color: #0f172a;
-    padding: 4px 8px;
-    font-size: 0.9rem;
-    border-radius: 4px;
-}
-.card {
-    background-color: #ffffff;
-    border: 2px solid #007bff; /* Creates a common region boundary */
-    border-radius: 8px;        /* Softens the enclosure */
-}
-header nav ul {
-    list-style: none;
-    display: flex;
-    gap: 20px; /* Space out the links horizontally */
-    margin: 0;
-    padding: 0;
-}
-header nav a {
-    text-decoration: none;
-    font-family: 'Shadows Into Light', cursive; /* Using your imported font */
-    font-size: 1.2rem;
-}
-/* --- Mobile Media Query (Screens 768px wide and down) --- */
-@media screen and (max-width: 768px) {
-    header {
-        flex-direction: column; /* Stack the site title and nav vertically */
-        text-align: center;
-        gap: 15px;
-    }
-
-    header nav ul {
-        flex-direction: column; /* Stack Home, Projects, and About vertically */
-        gap: 10px; /* Adjust spacing between stacked links */
-    }
-}
-.site-header {
-  max-width: 600px;
-  margin: 0 auto 1.5rem;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  background-color: var(--card-bg);
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-}
-
-.nav-brand {
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--text-color);
-  text-decoration: none;
-}
-
-.nav-links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-links a {
-  color: var(--text-color);
-  text-decoration: none;
-  font-weight: 500;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-}
-
-.nav-links a:hover,
-.nav-links a:focus {
-  color: var(--accent-color);
-  outline: 2px solid var(--focus-color);
-  outline-offset: 2px;
-}
-
-.nav-links a[aria-current="page"] {
-  color: var(--accent-color);
-  font-weight: 700;
-  border-bottom: 2px solid var(--accent-color);
-}
-:root {
-  --bg-color: #f5f5f5;     /* Light grey background matching style.css */
-  --card-bg: #ffffff;      /* Crisp white form card */
-  --input-bg: #ffffff;     /* Clean white inputs */
-  --text-color: #333333;   /* Dark ink matching style.css */
-  --accent-color: #007bff; /* Primary blue accent matching style.css */
-  --focus-color: #0056b3;  /* Deeper blue focus/hover matching style.css */
-  --border-color: #e0e0e0; /* Light grey border matching style.css */
-  --error-color: #b00020;  /* High-contrast error text */
-}
-
-body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  margin: 0;
-  padding: 24px;
-  background-color: #f5f5f5;
-  color: #333333;
-  margin: 0;
-  padding: 24px;
-  border: 0;
-  font-family: 'Shadows Into Light', cursive;
-}
-
-* {
+/* 1. Reset & Base Typography */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-/* Header & Navigation */
-header,
-.site-header {
-  max-width: 1000px;
-  margin: 0 auto 24px;
+html {
+  font-size: 16px;
 }
 
-header nav,
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  background-color: #ffffff;
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.nav-brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: #333333;
-  text-decoration: none;
-}
-
-header nav ul,
-.nav-links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+body {
   margin: 0;
   padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  background-color: #f4f6f9;
+  color: #111827;
 }
 
-header nav a,
-.nav-links a {
-  color: #333333;
-  text-decoration: none;
-  font-weight: 500;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-}
-
-header nav a:hover,
-header nav a:focus,
-.nav-links a:hover,
-.nav-links a:focus {
-  color: #007bff;
-  outline: 2px solid #0056b3;
-  outline-offset: 2px;
-}
-
-header nav a[aria-current="page"],
-.nav-links a[aria-current="page"] {
-  color: #007bff;
-  font-weight: 700;
-  border-bottom: 2px solid #007bff;
-}
-
-#main-header {
-  background-color: #ffffff;
-  margin-bottom: 24px;
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-  font-size: 2rem;
-  font-family: "Shadows Into Light", cursive;
-}
-
-/* Main Content & Cards */
-main {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.card-container {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.card {
-  background-color: #ffffff;
-  margin: 24px 0;
-  padding: 24px;
-  border: 2px solid #007bff;
-  border-radius: 8px;
-}
-
-.card h2,
-.card h3 {
+h1,
+h2,
+h3,
+h4,
+p {
   margin-top: 0;
 }
 
-/* Images */
+p {
+  margin-bottom: 1rem;
+  color: #1f2937;
+}
+
+a {
+  color: #1d4ed8;
+}
+
 img {
   max-width: 100%;
   height: auto;
   display: block;
 }
 
-/* Buttons */
-button,
-.btn {
-  background-color: #007bff;
-  color: #ffffff;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 1rem;
-  cursor: pointer;
+/* Optional accent class for script/display moments */
+.accent-script {
+  font-family: "Shadows Into Light", cursive;
+  letter-spacing: 0.02em;
 }
 
-button:hover,
-button:focus,
-.btn:hover,
-.btn:focus {
-  background-color: #0056b3;
-  outline: 2px solid #0056b3;
-  outline-offset: 2px;
-}
-
-/* Footer */
-footer {
-  max-width: 1000px;
-  margin: 32px auto 0;
-  text-align: center;
-  padding: 16px;
-  border-top: 1px solid #e0e0e0;
-}
-
-/* Tablet & Desktop Responsive Layout */
-@media (min-width: 768px) {
-  .card-container {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
- .about-avatar {
-  display: block;
-  max-width: 220px;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  margin: 0;
-  object-fit: cover;
-  flex-shrink: 0; /* Keeps the photo from squishing next to text */
-}
-
-.about-text {
-  flex: 1 1 0;
-  min-width: 0; /* Prevents flex overflow on narrow viewports */
-}
-
-.about-text p {
-  margin-top: 0;
-  line-height: 1.6;
-}
-/* Mobile-first About layout (stacks vertically under 768px) */
-.about-layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-.about-avatar {
-  display: block;
-  max-width: 220px;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  margin: 0;
-  object-fit: cover;
-  flex-shrink: 0; /* Keeps the photo from squishing next to text */
-}
-
-.about-text {
-  flex: 1 1 auto;
-  min-width: 0; /* Prevents flex overflow on narrow viewports */
-  width: 100%;
-}
-
-.about-text p {
-  margin-top: 0;
-  line-height: 1.6;
-}
-.about-text-box {
-  width: 100%;
-  max-width: 480px; /* Keeps the box compact instead of stretching wide */
-  min-width: 0;
+/* 2. Header & Navigation */
+.site-header,
+header {
   background-color: #ffffff;
-  border: 1px solid #007bff;
-  border-radius: 8px;
-  padding: 20px 24px;
+  border-bottom: 1px solid #d1d5db;
+  padding: 1rem 1.25rem;
 }
 
-@media (min-width: 768px) {
-  .about-layout {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-#list-form {
+.site-nav,
+header nav {
+  max-width: 1100px;
+  margin: 0 auto;
   display: flex;
-  gap: 0.5rem;
-  margin: 0.75rem 0 1rem;
-}
-
-#list-input {
-  flex: 1;
-  padding: 0.55rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid #444;
-}
-
-#dynamic-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.list-item {
-  display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.remove-btn {
-  cursor: pointer;
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
-}
-
-.hidden {
-  display: none;
-}
- #weather-widget .weather-meta {
+.nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
-  margin-top: 0.5rem;
 }
 
-#weather-widget .weather-error {
-  color: #b00020;
-}
-.card img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  border-radius: 8px;
-  margin: 1rem 0;
-}
-.list-card {
-  background-color: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 1.25rem;
-  margin-top: 1.5rem;
-}
-
-.list-card #list-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.list-card #list-input {
-  flex: 1 1 180px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #cbd5e1;
+.nav-links a {
+  text-decoration: none;
+  color: #111827;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
   border-radius: 4px;
 }
 
-#dynamic-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  background-color: #e5e7eb;
+  color: #1e3a8a;
 }
 
-#dynamic-list .list-item {
+/* 3. Main Layout & Cards */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+
+.card-container {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-top: 1px solid #e0e0e0;
+  flex-direction: column;
+  gap: 1.5rem;
 }
-.about-skills {
-  border: 1px solid #d0d7de;
+
+.card {
+  background-color: #ffffff;
+  border: 2px solid #1d4ed8;
   border-radius: 10px;
-  padding: 1.25rem 1.5rem;
-  background-color: #f8fafc;
-  max-width: 600px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.06);
 }
 
-.about-skills h3 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
+/* 4. Buttons */
+.btn,
+button {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  background-color: #1d4ed8;
+  color: #ffffff;
+  border: 2px solid #1d4ed8;
+  border-radius: 6px;
+  padding: 0.65rem 1.1rem;
+  cursor: pointer;
+  margin-right: 0.5rem;
 }
 
+.btn:hover,
+button:hover {
+  background-color: #1e40af;
+  border-color: #1e40af;
+}
+
+/* 5. Skills & Interactive List Builder */
 .skill-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .skill-list li {
   margin-bottom: 0.5rem;
 }
@@ -458,12 +152,53 @@ footer {
   margin-bottom: 0;
 }
 
-.skill-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+#list-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
 }
 
+#list-form input[type="text"],
+input[type="text"] {
+  flex: 1 1 200px;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.6rem 0.75rem;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1.5px solid #4b5563;
+  border-radius: 6px;
+}
+
+#dynamic-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.list-item {
+  background-color: #f9fafb;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+}
+
+/* 6. Footer */
+footer {
+  max-width: 1100px;
+  margin: 2rem auto 0;
+  padding: 1.25rem;
+  border-top: 1px solid #d1d5db;
+  color: #1f2937;
+  font-size: 0.95rem;
+}
+
+/* 7. Accessibility: High-Contrast Keyboard Focus */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -471,4 +206,15 @@ input:focus-visible,
 .nav-links a:focus-visible {
   outline: 3px solid #111827;
   outline-offset: 2px;
+}
+
+/* 8. Responsive Breakpoints */
+@media (min-width: 768px) {
+  main {
+    padding: 2rem;
+  }
+
+  .card {
+    padding: 2rem;
+  }
 }
