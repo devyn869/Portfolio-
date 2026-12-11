@@ -291,3 +291,44 @@ async function loadWeather() {
 }
 
 loadWeather();
+async function updateWeather() {
+  const weatherEl = document.getElementById("weather-status"); // Match the ID in your index.html
+  if (!weatherEl) return;
+
+  // Independence, MO coordinates
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=39.0911&longitude=-94.4155&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
+
+  const weatherDescriptions = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Foggy",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    61: "Light rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    71: "Light snow",
+    73: "Moderate snow",
+    75: "Heavy snow",
+    95: "Thunderstorm"
+  };
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+    const data = await response.json();
+    const temp = Math.round(data.current.temperature_2m);
+    const code = data.current.weather_code;
+    const condition = weatherDescriptions[code] || "Current conditions";
+
+    weatherEl.textContent = `${temp}°F — ${condition} (Independence, MO)`;
+  } catch (error) {
+    console.error("Weather widget error:", error);
+    weatherEl.textContent = "Weather updates available when connected.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", updateWeather);
