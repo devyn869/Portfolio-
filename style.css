@@ -307,3 +307,10 @@ input.input-error {
   flex-basis: 100%;
   margin: 0.25rem 0 0;
 }
+.greeting-photo {
+  width: 100%;
+  max-width: 450px; /* Increase this value (e.g., from 240px/300px to 450px or 550px) */
+  height: auto;
+  border-radius: 12px;
+  display: block;
+}
