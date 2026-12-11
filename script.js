@@ -286,3 +286,87 @@ async function updateWeather() {
     weatherEl.textContent = "Weather updates available when connected.";
   }
 }
+function initImprovementList() {
+  const formEl = document.getElementById("list-form");
+  const inputEl = document.getElementById("list-input");
+  const listEl = document.getElementById("dynamic-list");
+  const errorEl = document.getElementById("list-error");
+
+  if (!formEl || !inputEl || !listEl) return;
+
+  const STORAGE_KEY = "devyn_portfolio_improvement_list";
+  let items = loadStoredItems(STORAGE_KEY);
+
+  function setListError(message) {
+    const hasError = Boolean(message);
+    inputEl.setAttribute("aria-invalid", String(hasError));
+    inputEl.classList.toggle("input-error", hasError);
+    if (errorEl) {
+      errorEl.textContent = message || "";
+    }
+  }
+
+  function saveAndRender() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+
+    listEl.replaceChildren();
+
+    items.forEach((itemText, index) => {
+      const li = document.createElement("li");
+      li.className = "improvement-list-item";
+
+      const span = document.createElement("span");
+      span.textContent = itemText;
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "delete-item-btn";
+      deleteBtn.dataset.index = String(index);
+      deleteBtn.setAttribute("aria-label", `Delete ${itemText}`);
+      deleteBtn.textContent = "Delete";
+
+      li.append(span, deleteBtn);
+      listEl.appendChild(li);
+    });
+  }
+
+  inputEl.addEventListener("input", () => {
+    if (inputEl.value.trim()) {
+      setListError("");
+    }
+  });
+
+  formEl.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const trimmed = inputEl.value.trim();
+
+    if (!trimmed) {
+      setListError("Please enter an improvement item before adding.");
+      inputEl.focus();
+      return;
+    }
+
+    setListError("");
+    items.push(trimmed);
+    inputEl.value = "";
+    inputEl.focus();
+    saveAndRender();
+  });
+
+  listEl.addEventListener("click", (event) => {
+    const deleteBtn = event.target.closest(".delete-item-btn");
+    if (!deleteBtn) return;
+
+    const index = Number(deleteBtn.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+
+    items.splice(index, 1);
+    saveAndRender();
+  });
+
+  saveAndRender();
+}
