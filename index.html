@@ -55,9 +55,14 @@
         JavaScript to create interactive, user-friendly web experiences.
       </p>
     </section>
-<section class="card">
-  <h2>Local Weather</h2>
-  <p id="weather-status">Loading weather...</p>
+<section class="card weather-card" aria-labelledby="weather-heading">
+  <h2 id="weather-heading">Local Weather</h2>
+  <div id="weather-status" class="weather-display">
+    <span class="weather-temp">58°F</span>
+    <div class="weather-details">
+      <span class="weather-condition">Clear sky</span>
+      <span class="weather-location">Independence, MO</span>
+  </div>
 </section>
     <section class="card">
   <h2>Improvement List</h2>
