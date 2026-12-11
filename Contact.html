@@ -1,50 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
-  <title>About - My Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Me - My Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-</head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Me</title>
   <style>
-.form-status {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
-  font-weight: 600;
-}
-:root {
-  --bg-color: #f5f5f5;
-  --card-bg: #ffffff;
-  --input-bg: #ffffff;
-  --text-color: #333333;
-  --accent-color: #0056b3; /* Changed from #007bff to dark blue */
-  --focus-color: #003d80;  /* Darkened slightly so hover/focus states still stand out */
-  --border-color: #e0e0e0;
-  --error-color: #b00020;
-}
-.form-status:empty {
-  display: none;
-}
+    :root {
+      --bg-color: #f5f5f5;
+      --card-bg: #ffffff;
+      --input-bg: #ffffff;
+      --text-color: #333333;
+      --accent-color: #0056b3;
+      --focus-color: #003d80;
+      --border-color: #e0e0e0;
+      --error-color: #b00020;
+    }
+
+    .form-status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-weight: 600;
+    }
+
+    .form-status:empty {
+      display: none;
+    }
 
     body {
       background-color: var(--bg-color);
       color: var(--text-color);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       margin: 0;
       padding: 2rem;
     }
 
-   
     /* Contact Form Card */
     form {
       background-color: var(--card-bg);
@@ -145,7 +142,7 @@
 <body>
   <header class="site-header">
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="Index.html" class="nav-brand">Devyn Larsen</a>
+      <a href="index.html" class="nav-brand">Devyn Larsen</a>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
@@ -153,116 +150,63 @@
         <li><a href="Contact.html" aria-current="page">Contact</a></li>
       </ul>
     </nav>
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="UTF-8">
-  <title>contact</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap" rel="stylesheet">
-
   </header>
 
   <form id="contact-form" action="#" method="POST" novalidate>
     <div style="max-width: 600px; margin: 0 auto 1rem;">
-      <button
-        type="button"
-        id="toggle-details-btn"
-        class="btn-primary"
-        aria-expanded="false"
-        aria-controls="extra-contact-info"
-      >
+      <button type="button" id="toggle-details-btn" class="btn-primary" aria-expanded="false" aria-controls="extra-contact-info">
         Show Response Time &amp; Direct Info
       </button>
-
-      <section
-        id="extra-contact-info"
-        hidden
-        style= padding: 1rem; border-radius: 8px; margin-top: 0.75rem;"
-      >
+      <section id="extra-contact-info" hidden style="padding: 1rem; border-radius: 8px; margin-top: 0.75rem;">
         <p style="margin: 0 0 0.5rem;"><strong>Typical reply time:</strong> Within 1–2 business days.</p>
         <p style="margin: 0;"><strong>Preferred channel:</strong> Use the form below for project inquiries.</p>
       </section>
     </div>
 
-    <!-- Standard Text Input with Explicit Label Binding -->
+    <!-- Full Name -->
     <div class="form-group">
-      <label for="name">Full Name</label>
-      <input
-        type="text"
-        id="name"
-        name="name"
-        placeholder="Enter your full name"
-        required
-        aria-required="true"
-        aria-invalid="false"
-        aria-describedby="name-error"
-      />
+      <label for="contact-name">Full Name</label>
+      <input type="text" id="contact-name" name="name" placeholder="Enter your full name" required aria-required="true" aria-invalid="false" aria-describedby="name-error" />
       <span id="name-error" class="error-message" aria-live="polite"></span>
     </div>
 
+    <!-- Email Address -->
     <div class="form-group">
-      <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        placeholder="you@example.com"
-        required
-        aria-required="true"
-        aria-invalid="false"
-        aria-describedby="email-error"
-      />
+      <label for="contact-email">Email Address</label>
+      <input type="email" id="contact-email" name="email" placeholder="you@example.com" required aria-required="true" aria-invalid="false" aria-describedby="email-error" />
       <span id="email-error" class="error-message" aria-live="polite"></span>
     </div>
 
+    <!-- Phone Number -->
     <div class="form-group">
       <label for="phone">Phone Number</label>
-      <input
-        type="tel"
-        id="phone"
-        name="phone"
-        placeholder="(123) 456-7890"
-        required
-        aria-required="true"
-        aria-invalid="false"
-        aria-describedby="phone-error"
-      />
+      <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890" aria-describedby="phone-error" />
       <span id="phone-error" class="error-message" aria-live="polite"></span>
     </div>
 
-    <!-- Fieldset and Legend for Grouped Inputs -->
+    <!-- Preferred Contact Method -->
     <fieldset class="form-group">
       <legend>Preferred Contact Method</legend>
       <div class="radio-option">
-        <input type="radio" id="contact-email" name="contact-method" value="email" checked />
-        <label for="contact-email">Email</label>
+        <input type="radio" id="method-email" name="contact-method" value="email" checked />
+        <label for="method-email">Email</label>
       </div>
       <div class="radio-option">
-        <input type="radio" id="contact-phone" name="contact-method" value="phone" />
-        <label for="contact-phone">Phone</label>
+        <input type="radio" id="method-phone" name="contact-method" value="phone" />
+        <label for="method-phone">Phone</label>
       </div>
     </fieldset>
 
-    <!-- Textarea with Error State -->
+    <!-- Message -->
     <div class="form-group">
-      <label for="message">Your Message</label>
-      <textarea
-        id="message"
-        name="message"
-        rows="5"
-        placeholder="Write your message here..."
-        required
-        aria-required="true"
-        aria-invalid="false"
-        aria-describedby="message-error"
-      ></textarea>
+      <label for="contact-message">Your Message</label>
+      <textarea id="contact-message" name="message" rows="5" placeholder="Write your message here..." required aria-required="true" aria-invalid="false" aria-describedby="message-error"></textarea>
       <span id="message-error" class="error-message" aria-live="polite"></span>
     </div>
 
-    <!-- Call-to-Action Button -->
+    <!-- Submit Button & Confirmation Banner -->
     <button type="submit" class="btn-primary">Send Message</button>
-    <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+    <p id="contact-form-status" class="form-status" role="status" aria-live="polite"></p>
   </form>
 
   <script src="script.js" defer></script>
