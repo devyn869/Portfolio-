@@ -279,6 +279,14 @@ async function updateWeather() {
     const temp = Math.round(data.current.temperature_2m);
     const code = data.current.weather_code;
     const condition = weatherDescriptions[code] || "Current conditions";
+    weatherStatus.innerHTML = `
+  <span class="weather-temp">${temp}°F</span>
+  <div class="weather-details">
+    <span class="weather-condition">${condition}</span>
+    <span class="weather-location">Independence, MO</span>
+  </div>
+`;
+
 
     weatherEl.textContent = `${temp}°F — ${condition} (Independence, MO)`;
   } catch (error) {
@@ -370,10 +378,3 @@ function initImprovementList() {
 
   saveAndRender();
 }
-weatherStatus.innerHTML = `
-  <span class="weather-temp">${temp}°F</span>
-  <div class="weather-details">
-    <span class="weather-condition">${condition}</span>
-    <span class="weather-location">Independence, MO</span>
-  </div>
-`;
