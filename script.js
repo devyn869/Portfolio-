@@ -269,3 +269,25 @@ document.addEventListener("DOMContentLoaded", () => {
     primaryNav.classList.toggle("is-open", nextExpanded);
   });
 });
+async function loadWeather() {
+  const weatherEl = document.getElementById("weather-info"); // Match your HTML element's ID
+  if (!weatherEl) return;
+
+  // Coordinates for Independence, MO (39.0911, -94.4155)
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=39.0911&longitude=-94.4155&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Weather request failed");
+
+    const data = await response.json();
+    const temp = Math.round(data.current.temperature_2m);
+
+    weatherEl.textContent = `Current Temperature: ${temp}°F`;
+  } catch (error) {
+    console.error("Weather fetch error:", error);
+    weatherEl.textContent = "Weather updates available when connected.";
+  }
+}
+
+loadWeather();
