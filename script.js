@@ -113,9 +113,8 @@ function loadStoredItems(storageKey) {
     return [];
   }
 }
-
 function initContactDetailsToggle() {
-const toggleBtn = document.getElementById("toggle-details-btn");
+  const toggleBtn = document.getElementById("toggle-details-btn");
   const detailsBox = document.getElementById("extra-contact-info");
   if (!toggleBtn || !detailsBox) return;
 
@@ -131,6 +130,8 @@ const toggleBtn = document.getElementById("toggle-details-btn");
       toggleBtn.setAttribute("aria-expanded", "false");
     }
   });
+}
+
   
 function initContactFormValidation() {
   const form = document.getElementById("contact-form");
