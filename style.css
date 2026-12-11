@@ -136,7 +136,10 @@ main {
 
 /* 4. Buttons */
 .btn,
-button {
+button,
+button[type="submit"],
+#toggle-details-btn,
+#contact-form button {
   display: inline-block;
   font-family: inherit;
   font-size: 1rem;
@@ -153,7 +156,10 @@ button {
 }
 
 .btn:hover,
-button:hover {
+button:hover,
+button[type="submit"]:hover,
+#toggle-details-btn:hover,
+#contact-form button:hover {
   background-color: var(--accent-hover);
   border-color: var(--accent-hover);
 }
