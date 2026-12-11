@@ -370,3 +370,10 @@ function initImprovementList() {
 
   saveAndRender();
 }
+weatherStatus.innerHTML = `
+  <span class="weather-temp">${temp}°F</span>
+  <div class="weather-details">
+    <span class="weather-condition">${condition}</span>
+    <span class="weather-location">Independence, MO</span>
+  </div>
+`;
