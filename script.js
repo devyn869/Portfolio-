@@ -179,7 +179,32 @@ function initContactFormValidation() {
         emailInput.removeAttribute("aria-invalid");
       }
     }
+const phoneInput = document.getElementById("phone");
+const phoneError = document.getElementById("phone-error");
 
+if (phoneInput && phoneError) {
+  const phoneVal = phoneInput.value.trim();
+  phoneError.textContent = "";
+  phoneInput.classList.remove("input-error");
+  phoneInput.setAttribute("aria-invalid", "false");
+
+  // Validate if the user entered a phone number (or selected Phone as preferred contact)
+  const phoneMethod = document.getElementById("method-phone");
+  const isPhonePreferred = phoneMethod && phoneMethod.checked;
+  const phonePattern = /^\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/;
+
+  if (phoneVal === "" && isPhonePreferred) {
+    phoneError.textContent = "Please enter your phone number since Phone is selected.";
+    phoneInput.classList.add("input-error");
+    phoneInput.setAttribute("aria-invalid", "true");
+    isValid = false;
+  } else if (phoneVal !== "" && !phonePattern.test(phoneVal)) {
+    phoneError.textContent = "Please enter a valid 10-digit phone number (e.g., 123-456-7890).";
+    phoneInput.classList.add("input-error");
+    phoneInput.setAttribute("aria-invalid", "true");
+    isValid = false;
+  }
+}
     // Validate Message
     if (messageInput && messageError) {
       if (!messageInput.value.trim()) {
