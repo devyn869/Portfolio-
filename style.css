@@ -78,16 +78,11 @@ a:hover {
 }
 
 img {
-  max-width: 15%;
+  max-width: 40%;
   height: auto;
   display: block;
 }
 
-/* Optional accent class for script/display moments */
-.accent-script {
-  font-family: "Shadows Into Light", cursive;
-  letter-spacing: 0.02em;
-}
 
 /* 2. Header & Navigation */
 .site-header,
