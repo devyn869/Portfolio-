@@ -285,3 +285,18 @@ input:focus-visible,
   border-color: var(--accent-color);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+.error-message {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+.error-message:empty {
+  display: none;
+}
+
+input.input-error {
+  border-color: #b91c1c;
+  outline-color: #b91c1c;
+}
