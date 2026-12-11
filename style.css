@@ -173,7 +173,14 @@ button:hover {
   background-color: var(--accent-hover);
   border-color: var(--accent-hover);
 }
+.card {
+  border: 2px solid var(--accent-color);
+  margin-bottom: 1rem; /* Adds space below each bordered box */
+}
 
+.card:last-child {
+  margin-bottom: 0; /* Keeps the final box flush with the bottom of its container */
+}
 /* 5. Skills & Interactive List Builder */
 .skill-list {
   list-style: none;
