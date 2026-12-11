@@ -237,3 +237,13 @@ input:focus-visible,
   outline: none;
   border-color: var(--accent-color, #6c8cff);
 }
+:root {
+  --bg-color: #f5f5f5;       /* Page background */
+  --card-bg: #ffffff;        /* Nav bar & form card */
+  --input-bg: #ffffff;       /* Inputs & textarea */
+  --text-color: #333333;     /* Primary text */
+  --accent-color: #007bff;   /* Buttons, active link, borders on focus */
+  --focus-color: #0056b3;    /* Nav link hover/focus outline */
+  --border-color: #e0e0e0;   /* Card, fieldset, and input borders */
+  --error-color: #b00020;    /* Validation errors */
+}
