@@ -55,7 +55,12 @@ body {
   background-color: var(--bg-color);
   color: var(--text-color);
 }
-
+.site-nav { /* or nav, depending on your class name in style.css */
+  display: flex;
+  justify-content: center; /* Centers everything horizontally */
+  align-items: center;
+  gap: 2rem;               /* Adds clean spacing between the brand and links */
+  flex-wrap: wrap;}         /* Prevents overflow on smaller mobile screens (320px) */
 h1,
 h2,
 h3,
