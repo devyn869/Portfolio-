@@ -1,13 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects - My Portfolio</title>
-  <link rel="stylesheet" href="style.css">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="UTF-8">
-  <title>About - My Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -28,7 +24,7 @@
     <nav id="projects-nav" aria-label="Main navigation">
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
-        <li><a href="Projects.html">Projects</a></li>
+        <li><a href="Projects.html" aria-current="page">Projects</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="Contact.html">Contact</a></li>
       </ul>
@@ -46,28 +42,27 @@
         <button type="button" class="filter-btn" data-filter="ui">UI</button>
       </div>
 
-      <!-- Parent container with your flexbox class -->
+      <!-- Parent container holding BOTH project cards -->
       <div class="card-container">
         <div class="card" data-category="web">
           <h3>Project One</h3>
           <p>My very first project was a webpage all about me!</p>
           <p>
-    <a href="https://devyn869.github.io/My-first-webpage/" target="_blank" rel="noopener noreferrer">
-      View Live Site
-    </a>
-    |
-    <a href="https://github.com/devyn869/My-first-webpage" target="_blank" rel="noopener noreferrer">
-      View Code
-    </a>
-  </p>
-</div>
+            <a href="https://devyn869.github.io/My-first-webpage/" target="_blank" rel="noopener noreferrer">
+              View Live Site
+            </a>
+            |
+            <a href="https://github.com/devyn869/My-first-webpage" target="_blank" rel="noopener noreferrer">
+              View Code
+            </a>
+          </p>
         </div>
+
         <div class="card" data-category="ui">
           <h3>Project Two</h3>
-          <p>This portfiolio is my second project!</p>
+          <p>This portfolio is my second project!</p>
         </div>
       </div>
-
     </section>
 
     <section id="github-profile-card" data-username="devyn869" aria-label="GitHub profile"></section>
