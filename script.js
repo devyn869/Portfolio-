@@ -254,20 +254,6 @@ function initContactFormValidation() {
     form.reset();
     fields.forEach((field) => setFieldState(field, ""));
   });
-}
-document.addEventListener("DOMContentLoaded", () => {
-  const menuToggle = document.getElementById("menu-toggle");
-  const primaryNav = document.getElementById("primary-nav");
-
-  if (!menuToggle || !primaryNav) return;
-
-  menuToggle.addEventListener("click", () => {
-    const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-    const nextExpanded = !isExpanded;
-
-    menuToggle.setAttribute("aria-expanded", String(nextExpanded));
-    primaryNav.classList.toggle("is-open", nextExpanded);
-  });
 
 async function updateWeather() {
   const weatherEl = document.getElementById("weather-status"); // Match the ID in your index.html
