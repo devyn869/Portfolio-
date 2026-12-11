@@ -2,7 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initFooterYear();
   initMobileNav();
   initImprovementList();
-  initWeatherWidget();
+  initContactDetailsToggle();
+  initContactFormValidation();
+  updateWeather();
 });
 
 function initFooterYear() {
@@ -15,6 +17,7 @@ function initFooterYear() {
 function initMobileNav() {
   const toggleBtn = document.getElementById("menu-toggle");
   const navEl = document.getElementById("primary-nav");
+
   if (!toggleBtn || !navEl) return;
 
   toggleBtn.addEventListener("click", () => {
@@ -100,16 +103,6 @@ function loadStoredItems(storageKey) {
   }
 }
 
-function initWeatherWidget() {
-  const weatherEl = document.getElementById("weather-widget");
-  if (!weatherEl) return;
-  weatherEl.innerHTML = "<p>Weather updates available when connected.</p>";
-}
-document.addEventListener("DOMContentLoaded", () => {
-  initContactDetailsToggle();
-  initContactFormValidation();
-});
-
 function initContactDetailsToggle() {
   const toggleBtn = document.getElementById("toggle-details-btn");
   const detailsSection = document.getElementById("extra-contact-info");
@@ -119,7 +112,6 @@ function initContactDetailsToggle() {
   toggleBtn.addEventListener("click", () => {
     const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
     const nextExpanded = !isExpanded;
-
     toggleBtn.setAttribute("aria-expanded", String(nextExpanded));
     detailsSection.hidden = !nextExpanded;
     toggleBtn.textContent = nextExpanded
@@ -142,7 +134,6 @@ function initContactFormValidation() {
 
   function setFieldState(field, errorMessage) {
     if (!field) return;
-
     const errorId = field.getAttribute("aria-describedby") || `${field.id}-error`;
     const errorEl = errorId ? document.getElementById(errorId) : null;
     const hasError = Boolean(errorMessage);
@@ -222,7 +213,6 @@ function initContactFormValidation() {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-
     let firstInvalidField = null;
     let allValid = true;
 
@@ -254,13 +244,15 @@ function initContactFormValidation() {
     form.reset();
     fields.forEach((field) => setFieldState(field, ""));
   });
+}
 
 async function updateWeather() {
-  const weatherEl = document.getElementById("weather-status"); // Match the ID in your index.html
+  const weatherEl = document.getElementById("weather-status");
   if (!weatherEl) return;
 
   // Independence, MO coordinates
-  const url = "https://api.open-meteo.com/v1/forecast?latitude=39.0911&longitude=-94.4155&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
+  const url =
+    "https://api.open-meteo.com/v1/forecast?latitude=39.0911&longitude=-94.4155&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
 
   const weatherDescriptions = {
     0: "Clear sky",
@@ -294,5 +286,3 @@ async function updateWeather() {
     weatherEl.textContent = "Weather updates available when connected.";
   }
 }
-
-document.addEventListener("DOMContentLoaded", updateWeather);
