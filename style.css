@@ -300,3 +300,14 @@ input.input-error {
   border-color: #b91c1c;
   outline-color: #b91c1c;
 }
+#list-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#list-error {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+}
