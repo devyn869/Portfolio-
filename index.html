@@ -44,17 +44,24 @@
   <h2>Local Weather</h2>
   <p id="weather-status">Loading weather...</p>
 </section>
-    
-    <section class="card" aria-labelledby="list-builder-heading">
-      <h2>Improvement List</h2>
-
-  <form id="list-form">
+    <section class="card">
+  <h2>Improvement List</h2>
+  <form id="list-form" novalidate>
     <label for="list-input">Add an item to improve</label>
-    <input id="list-input" type="text" placeholder="Add an item to improve..." />
+    <input
+      type="text"
+      id="list-input"
+      name="improvement-item"
+      placeholder="Add an item to improve..."
+      aria-describedby="list-error"
+      required
+    />
     <button type="submit">Add Item</button>
+    <p id="list-error" class="error-message" role="alert" aria-live="polite"></p>
   </form>
-
   <ul id="dynamic-list"></ul>
+</section>
+ 
 </section>
     <section class="card" id="github-profile-card" aria-labelledby="github-heading">
       <h2 id="github-heading">GitHub Profile</h2>
