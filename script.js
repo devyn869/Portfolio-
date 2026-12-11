@@ -17,7 +17,6 @@ function initFooterYear() {
 function initMobileNav() {
   const toggleBtn = document.getElementById("menu-toggle");
   const navEl = document.getElementById("primary-nav");
-
   if (!toggleBtn || !navEl) return;
 
   toggleBtn.addEventListener("click", () => {
@@ -30,6 +29,7 @@ function initImprovementList() {
   const formEl = document.getElementById("list-form");
   const inputEl = document.getElementById("list-input");
   const listEl = document.getElementById("dynamic-list");
+  const errorEl = document.getElementById("list-error");
 
   if (!formEl || !inputEl || !listEl) return;
 
@@ -67,23 +67,37 @@ function initImprovementList() {
   formEl.addEventListener("submit", (event) => {
     event.preventDefault();
     const trimmed = inputEl.value.trim();
-    if (!trimmed) return;
+
+    if (!trimmed) {
+      if (errorEl) {
+        errorEl.textContent = "Please enter an item before clicking Add Item.";
+      }
+      inputEl.setAttribute("aria-invalid", "true");
+      inputEl.focus();
+      return;
+    }
+
+    if (errorEl) {
+      errorEl.textContent = "";
+    }
+    inputEl.removeAttribute("aria-invalid");
 
     items.push(trimmed);
     inputEl.value = "";
-    inputEl.focus();
     saveAndRender();
+    inputEl.focus();
   });
 
   listEl.addEventListener("click", (event) => {
-    const deleteBtn = event.target.closest(".delete-item-btn");
-    if (!deleteBtn) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (!target.classList.contains("delete-item-btn")) return;
 
-    const index = Number(deleteBtn.dataset.index);
-    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
-
-    items.splice(index, 1);
-    saveAndRender();
+    const index = Number(target.dataset.index);
+    if (!Number.isNaN(index)) {
+      items.splice(index, 1);
+      saveAndRender();
+    }
   });
 
   saveAndRender();
@@ -94,29 +108,28 @@ function loadStoredItems(storageKey) {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((entry) => String(entry ?? "").trim())
-      .filter((entry) => entry.length > 0);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
 function initContactDetailsToggle() {
-  const toggleBtn = document.getElementById("toggle-details-btn");
-  const detailsSection = document.getElementById("extra-contact-info");
-
-  if (!toggleBtn || !detailsSection) return;
+  const toggleBtn = document.getElementById("toggle-contact-details");
+  const detailsBox = document.getElementById("contact-details-box");
+  if (!toggleBtn || !detailsBox) return;
 
   toggleBtn.addEventListener("click", () => {
-    const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
-    const nextExpanded = !isExpanded;
-    toggleBtn.setAttribute("aria-expanded", String(nextExpanded));
-    detailsSection.hidden = !nextExpanded;
-    toggleBtn.textContent = nextExpanded
-      ? "Hide Response Time & Direct Info"
-      : "Show Response Time & Direct Info";
+    const isHidden = detailsBox.hasAttribute("hidden");
+    if (isHidden) {
+      detailsBox.removeAttribute("hidden");
+      toggleBtn.textContent = "Hide Contact Details";
+      toggleBtn.setAttribute("aria-expanded", "true");
+    } else {
+      detailsBox.setAttribute("hidden", "");
+      toggleBtn.textContent = "Show Contact Details";
+      toggleBtn.setAttribute("aria-expanded", "false");
+    }
   });
 }
 
@@ -124,125 +137,72 @@ function initContactFormValidation() {
   const form = document.getElementById("contact-form");
   if (!form) return;
 
-  const nameInput = document.getElementById("name");
-  const emailInput = document.getElementById("email");
-  const phoneInput = document.getElementById("phone");
-  const messageInput = document.getElementById("message");
-  const statusEl = document.getElementById("form-status");
+  const nameInput = document.getElementById("contact-name");
+  const emailInput = document.getElementById("contact-email");
+  const messageInput = document.getElementById("contact-message");
 
-  const fields = [nameInput, emailInput, phoneInput, messageInput].filter(Boolean);
-
-  function setFieldState(field, errorMessage) {
-    if (!field) return;
-    const errorId = field.getAttribute("aria-describedby") || `${field.id}-error`;
-    const errorEl = errorId ? document.getElementById(errorId) : null;
-    const hasError = Boolean(errorMessage);
-
-    field.setAttribute("aria-invalid", String(hasError));
-    field.classList.toggle("input-error", hasError);
-
-    if (errorEl) {
-      errorEl.textContent = errorMessage || "";
-    }
-  }
-
-  function validateField(field) {
-    if (!field) return true;
-    const value = field.value.trim();
-
-    if (field === nameInput) {
-      if (!value) {
-        setFieldState(field, "Please enter your full name.");
-        return false;
-      }
-      setFieldState(field, "");
-      return true;
-    }
-
-    if (field === emailInput) {
-      if (!value) {
-        setFieldState(field, "Please enter your email address.");
-        return false;
-      }
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value)) {
-        setFieldState(field, "Please enter a valid email address.");
-        return false;
-      }
-      setFieldState(field, "");
-      return true;
-    }
-
-    if (field === phoneInput) {
-      if (!value) {
-        setFieldState(field, "Please enter your phone number.");
-        return false;
-      }
-      const digitsOnly = value.replace(/\D/g, "");
-      if (digitsOnly.length < 7) {
-        setFieldState(field, "Please enter a valid phone number.");
-        return false;
-      }
-      setFieldState(field, "");
-      return true;
-    }
-
-    if (field === messageInput) {
-      if (!value) {
-        setFieldState(field, "Please enter a message.");
-        return false;
-      }
-      setFieldState(field, "");
-      return true;
-    }
-
-    return true;
-  }
-
-  fields.forEach((field) => {
-    field.addEventListener("input", () => {
-      if (field.getAttribute("aria-invalid") === "true" || field.value.trim()) {
-        validateField(field);
-      }
-    });
-
-    field.addEventListener("blur", () => {
-      validateField(field);
-    });
-  });
+  const nameError = document.getElementById("name-error");
+  const emailError = document.getElementById("email-error");
+  const messageError = document.getElementById("message-error");
+  const statusEl = document.getElementById("contact-form-status");
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    let firstInvalidField = null;
-    let allValid = true;
+    let isValid = true;
 
-    fields.forEach((field) => {
-      const valid = validateField(field);
-      if (!valid && !firstInvalidField) {
-        firstInvalidField = field;
+    // Validate Name
+    if (nameInput && nameError) {
+      if (!nameInput.value.trim()) {
+        nameError.textContent = "Please enter your name.";
+        nameInput.setAttribute("aria-invalid", "true");
+        isValid = false;
+      } else {
+        nameError.textContent = "";
+        nameInput.removeAttribute("aria-invalid");
       }
-      if (!valid) {
-        allValid = false;
-      }
-    });
+    }
 
-    if (!allValid) {
+    // Validate Email
+    if (emailInput && emailError) {
+      const emailVal = emailInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailVal) {
+        emailError.textContent = "Please enter your email address.";
+        emailInput.setAttribute("aria-invalid", "true");
+        isValid = false;
+      } else if (!emailPattern.test(emailVal)) {
+        emailError.textContent = "Please enter a valid email address.";
+        emailInput.setAttribute("aria-invalid", "true");
+        isValid = false;
+      } else {
+        emailError.textContent = "";
+        emailInput.removeAttribute("aria-invalid");
+      }
+    }
+
+    // Validate Message
+    if (messageInput && messageError) {
+      if (!messageInput.value.trim()) {
+        messageError.textContent = "Please enter a message.";
+        messageInput.setAttribute("aria-invalid", "true");
+        isValid = false;
+      } else {
+        messageError.textContent = "";
+        messageInput.removeAttribute("aria-invalid");
+      }
+    }
+
+    if (!isValid) {
       if (statusEl) {
-        statusEl.textContent = "";
+        statusEl.textContent = "Please fix the errors above before sending.";
       }
-      firstInvalidField?.focus();
       return;
     }
 
-    const selectedMethod =
-      form.querySelector('input[name="contact-method"]:checked')?.value || "email";
-
     if (statusEl) {
-      statusEl.textContent = `Thanks, ${nameInput.value.trim()}! Your message is ready—we'll follow up via ${selectedMethod}.`;
+      statusEl.textContent = "Thanks for reaching out! Your message has been validated.";
     }
-
     form.reset();
-    fields.forEach((field) => setFieldState(field, ""));
   });
 }
 
@@ -279,102 +239,16 @@ async function updateWeather() {
     const temp = Math.round(data.current.temperature_2m);
     const code = data.current.weather_code;
     const condition = weatherDescriptions[code] || "Current conditions";
-    weatherStatus.innerHTML = `
-  <span class="weather-temp">${temp}°F</span>
-  <div class="weather-details">
-    <span class="weather-condition">${condition}</span>
-    <span class="weather-location">Independence, MO</span>
-  </div>
-`;
 
-
-    weatherEl.textContent = `${temp}°F — ${condition} (Independence, MO)`;
+    weatherEl.innerHTML = `
+      <span class="weather-temp">${temp}°F</span>
+      <div class="weather-details">
+        <span class="weather-condition">${condition}</span>
+        <span class="weather-location">Independence, MO</span>
+      </div>
+    `;
   } catch (error) {
     console.error("Weather widget error:", error);
     weatherEl.textContent = "Weather updates available when connected.";
   }
-}
-function initImprovementList() {
-  const formEl = document.getElementById("list-form");
-  const inputEl = document.getElementById("list-input");
-  const listEl = document.getElementById("dynamic-list");
-  const errorEl = document.getElementById("list-error");
-
-  if (!formEl || !inputEl || !listEl) return;
-
-  const STORAGE_KEY = "devyn_portfolio_improvement_list";
-  let items = loadStoredItems(STORAGE_KEY);
-
-  function setListError(message) {
-    const hasError = Boolean(message);
-    inputEl.setAttribute("aria-invalid", String(hasError));
-    inputEl.classList.toggle("input-error", hasError);
-    if (errorEl) {
-      errorEl.textContent = message || "";
-    }
-  }
-
-  function saveAndRender() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // Ignore storage quota or privacy-mode errors
-    }
-
-    listEl.replaceChildren();
-
-    items.forEach((itemText, index) => {
-      const li = document.createElement("li");
-      li.className = "improvement-list-item";
-
-      const span = document.createElement("span");
-      span.textContent = itemText;
-
-      const deleteBtn = document.createElement("button");
-      deleteBtn.type = "button";
-      deleteBtn.className = "delete-item-btn";
-      deleteBtn.dataset.index = String(index);
-      deleteBtn.setAttribute("aria-label", `Delete ${itemText}`);
-      deleteBtn.textContent = "Delete";
-
-      li.append(span, deleteBtn);
-      listEl.appendChild(li);
-    });
-  }
-
-  inputEl.addEventListener("input", () => {
-    if (inputEl.value.trim()) {
-      setListError("");
-    }
-  });
-
-  formEl.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const trimmed = inputEl.value.trim();
-
-    if (!trimmed) {
-      setListError("Please enter an improvement item before adding.");
-      inputEl.focus();
-      return;
-    }
-
-    setListError("");
-    items.push(trimmed);
-    inputEl.value = "";
-    inputEl.focus();
-    saveAndRender();
-  });
-
-  listEl.addEventListener("click", (event) => {
-    const deleteBtn = event.target.closest(".delete-item-btn");
-    if (!deleteBtn) return;
-
-    const index = Number(deleteBtn.dataset.index);
-    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
-
-    items.splice(index, 1);
-    saveAndRender();
-  });
-
-  saveAndRender();
 }
