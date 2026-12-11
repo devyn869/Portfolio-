@@ -313,4 +313,5 @@ input.input-error {
   height: auto;
   border-radius: 12px;
   display: block;
+  margin: 0 auto;
 }
