@@ -153,6 +153,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap" rel="stylesheet">
+    .site-nav { /* or nav, depending on your class name in style.css */
+  display: flex;
+  justify-content: center; /* Centers everything horizontally */
+  align-items: center;
+  gap: 2rem;               /* Adds clean spacing between the brand and links */
+  flex-wrap: wrap;         /* Prevents overflow on smaller mobile screens (320px) */
+}
   </header>
 
   <form id="contact-form" action="#" method="POST" novalidate>
