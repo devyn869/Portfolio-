@@ -83,6 +83,43 @@
       </a>
     </p>
   </footer>
-  <script src="script.js"></script>
+  <script>
+  async function loadLocalWeather() {
+    const weatherEl = document.getElementById("weather-status");
+    if (!weatherEl) return;
+
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=39.0911&longitude=-94.4155&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
+
+    const conditions = {
+      0: "Clear sky",
+      1: "Mainly clear",
+      2: "Partly cloudy",
+      3: "Overcast",
+      45: "Foggy",
+      51: "Light drizzle",
+      61: "Light rain",
+      63: "Moderate rain",
+      65: "Heavy rain",
+      71: "Light snow",
+      95: "Thunderstorm"
+    };
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Network response failed");
+
+      const data = await res.json();
+      const temp = Math.round(data.current.temperature_2m);
+      const desc = conditions[data.current.weather_code] || "Current weather";
+
+      weatherEl.textContent = `${temp}°F — ${desc} (Independence, MO)`;
+    } catch (error) {
+      weatherEl.textContent = "Weather updates available when connected.";
+    }
+  }
+
+  loadLocalWeather();
+</script>
+</body>
 </body>
 </html>
